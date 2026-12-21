@@ -13,6 +13,18 @@ A static, responsive portfolio for Hakahuna Mugubo, an Information Technology st
 - IoT and systems integration
 - IT support and troubleshooting
 
+## Certifications
+
+- Cisco — Introduction to IoT
+- Absa ReadytoWork Program — Absa Group Corporate Affairs & Enterprises University of Pretoria
+- People Skills — December 2026
+- Introduction to Computational Thinking — October 2026
+- 4IR Readiness — October 2026
+- Introduction to AI — October 2026
+- Work Skills Course — September 2026
+- Entrepreneurial Skills — September 2026
+- Money Skills — September 2026
+
 ## Featured areas
 
 - **iXi** — AI-assisted bone-fracture analysis prototype
