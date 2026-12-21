@@ -33,6 +33,7 @@ sections/
 - Design and responsive styles: `assets/css/styles.css`
 - Section loading and navigation: `assets/js/main.js`
 - Profile image: `assets/images/profile.jpg`
+- Live CV link: update in `index.html` when the public CV URL changes
 
 ## Local preview
 
