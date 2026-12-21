@@ -18,11 +18,11 @@ A static, responsive portfolio for Hakahuna Mugubo, an Information Technology st
 - **iXi** — AI-assisted bone-fracture analysis prototype
 - **UnseenCampus** — verified-anonymous Flutter campus application
 - **Pamodzi Tenant App** — cross-platform property-management application
+- **Pamodzi** — property-management platform
+- **Dayporch** — collaborative daily activity and planning tool
 - **OneClick** — safe Windows file-management utility
-- **Dayporch / SynchroList** — collaborative planning applications
-- **MU SDA PCM Website** — campus ministry website concept
-- **Assertive IT Support Services** — repairs, OS installation, diagnostics, and data recovery
-- **SmartX and AutoPark Zed** — ESP32, sensor, and automation concepts
+- **WhatsApp Business Growth** — business growth dashboard
+- **SmartX** — real-time campus venue and occupancy prototype
 
 ## Technology
 
