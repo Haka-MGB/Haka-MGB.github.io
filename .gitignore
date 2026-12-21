@@ -1,0 +1,22 @@
+# Raw notes and draft documents
+*.txt
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local preview and dependencies
+.python-version
+.venv/
+venv/
+node_modules/
+
+# Logs and local environment files
+*.log
+.env
+.env.*
+
+#local folders
+docs/

@@ -1,49 +1,392 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hakahuna Mugubo — Portfolio & CV</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f6f7; color: #222; }
-    header { background: #2c3e50; color: #fff; padding: 2.5rem 1.5rem; }
-    .wrap { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
-    .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-top: -2rem; }
-    .card { background: #fff; border-radius: 8px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-    h1 { margin: 0 0 .25rem; font-size: 2rem; }
-    h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .05em; color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: .25rem; }
-    ul { padding-left: 1.1rem; }
-    a.btn { display: inline-block; margin-top: .75rem; background: #2c3e50; color: #fff; text-decoration: none; padding: .55rem .9rem; border-radius: 6px; font-size: .9rem; }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hakahuna Mugubo is a BSc Information Technology student and software developer building practical web, mobile, AI, desktop, and IoT solutions in Zambia.">
+  <meta name="theme-color" content="#08111f">
+  <meta property="og:title" content="Hakahuna Mugubo — Software Developer">
+  <meta property="og:description" content="Mobile, AI, desktop, and IoT projects built with practical impact in mind.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://haka-mgb.github.io/">
+  <title>Hakahuna Mugubo — Software Developer</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <h1>Hakahuna Mugubo</h1>
-      <p>Aspiring App Developer | Final-Year Undergraduate — Lusaka, Zambia</p>
+  <div class="nav-wrap" id="navWrap">
+    <div class="container">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="#top" aria-label="Back to top">
+          <span class="brand-mark">HK</span>
+          <span>Hakahuna Mugubo</span>
+        </a>
+        <div class="nav-links">
+          <a href="#about">About</a>
+          <a href="#projects">Projects</a>
+          <a href="#skills">Skills</a>
+          <a class="nav-contact" href="#contact">Get in touch</a>
+        </div>
+      </nav>
     </div>
-  </header>
-  <main class="wrap grid">
-    <aside class="card">
-      <h2>Contact</h2>
-      <p>Email: Hakamugubo@gmail.com<br />Phone: 0971622893</p>
-      <a class="btn" href="Hakahuna_Mugubo_App_Developer_CV.pdf" download>Download CV (PDF)</a>
-      <h2>Education</h2>
-      <p><strong>B.Sc. in [Exact Degree Title]</strong><br />[University Name] — Expected [Month, 2027]</p>
-      <p><strong>Grade 12 (ECZ, 2021)</strong><br />Muoyo High School — 8/8 passed (Distinctions in Science, Mathematics &amp; Biology)[cite: 14]</p>
-      <h2>Certifications (2026)</h2>
-      <ul>
-        <li>Cisco: Introduction to IoT and Digital Transformation[cite: 12]</li>
-        <li>Absa ReadytoWork: AI, Computational Thinking, 4IR Readiness, Work, Money, Entrepreneurial &amp; People Skills[cite: 11]</li>
-      </ul>
-    </aside>
-    <section class="card">
-      <h2>Overview</h2>
-      <p>Final-year undergraduate focused on turning ideas into practical applications, with strong quantitative foundations and 2026 training in IoT, AI, and computational thinking[cite: 11, 12, 14].</p>
-      <h2>Projects</h2>
-      <p><strong>[App / Capstone Name]</strong> — [Stack, e.g., Java, SQL]. Short description of what it solves and a link to the repo.</p>
+  </div>
+
+  <main id="top">
+    <header class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Software Developer · Lusaka, Zambia</div>
+          <h1>I build technology that solves <span>real problems.</span></h1>
+          <p class="hero-copy">
+            Mobile, AI, desktop, and IoT development for practical, locally relevant solutions.
+            Final-year Bachelor of Science in Information Technology student at Mulungushi University.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#projects">Explore my work</a>
+            <a class="button button-secondary" href="https://github.com/Haka-MGB" target="_blank" rel="noreferrer">GitHub profile</a>
+            <a class="button button-secondary" href="mailto:Hakamugubo@gmail.com">Email me</a>
+          </div>
+        </div>
+        <aside class="hero-aside" aria-label="Professional status">
+          <div class="status-card">
+            <img class="profile-photo" src="assets/images/profile.jpg" alt="Hakahuna Mugubo">
+            <div class="status-label">Current focus</div>
+            <div class="status-name">Building useful software</div>
+            <div class="status-row"><span class="status-dot"></span>Graduation expected October 2027</div>
+            <div class="status-row"><span class="status-dot"></span>Open to internships and junior roles</div>
+            <div class="status-row"><span class="status-dot"></span>Available for freelance projects</div>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <section class="section" id="about">
+      <div class="container about-grid">
+        <div>
+          <div class="eyebrow">About</div>
+          <p class="about-lead">A practical builder combining software, research, and human-centered design.</p>
+        </div>
+        <div class="about-copy">
+          <p>
+            I am Hakahuna Mugubo, an Information Technology student focused on turning ideas into working applications.
+            My work spans mobile development, AI-assisted analysis, desktop utilities, full-stack systems, and IoT.
+          </p>
+          <p>
+            I am especially interested in solutions that improve access, reduce repetitive work, and address challenges
+            in Zambia. I also bring strong technical communication, HCI, project documentation, and UI/UX prototyping experience.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section projects" id="projects">
+      <div class="container">
+        <div class="eyebrow">Selected work</div>
+        <h2 class="section-heading">Projects built to be useful.</h2>
+        <div class="project-list">
+          <article class="project-card">
+            <div class="project-preview" aria-hidden="true">
+              <div class="preview-window">
+                <div class="preview-bar"><i></i><i></i><i></i></div>
+                <div class="preview-ui">
+                  <div class="preview-sidebar"></div>
+                  <div class="preview-content">
+                    <div class="preview-line accent"></div>
+                    <div class="preview-line"></div>
+                    <div class="preview-line short"></div>
+                    <div class="preview-grid"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-index">01 / MOBILE</div>
+              <h3>UnseenCampus</h3>
+              <p>
+                A verified-anonymous campus application designed for honest student communication.
+                University email verification establishes trust while protecting users' identities.
+              </p>
+              <div class="tags">
+                <span class="tag">Flutter</span>
+                <span class="tag">Firebase</span>
+                <span class="tag">Privacy</span>
+                <span class="tag">Moderation</span>
+              </div>
+              <div class="project-links">
+                <a href="https://github.com/Haka-MGB/unseencompus" target="_blank" rel="noreferrer">View repository ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview" aria-hidden="true">
+              <div class="preview-window top">
+                <div class="preview-bar"><i></i><i></i><i></i></div>
+                <div class="preview-ui">
+                  <div class="preview-sidebar"></div>
+                  <div class="preview-content">
+                    <div class="preview-line accent"></div>
+                    <div class="preview-line"></div>
+                    <div class="preview-line short"></div>
+                    <div class="preview-grid"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-index">02 / PROPERTY TECH</div>
+              <h3>Pamodzi Tenant App</h3>
+              <p>
+                A cross-platform tenant management application focused on practical property management needs
+                in the Zambian rental market.
+              </p>
+              <div class="tags">
+                <span class="tag">Flutter</span>
+                <span class="tag">Dart</span>
+                <span class="tag">Android</span>
+                <span class="tag">Windows</span>
+              </div>
+              <div class="project-links">
+                <a href="https://github.com/Haka-MGB/pamodzi_tenant_app" target="_blank" rel="noreferrer">View repository ↗</a>
+                <a href="https://pamodzi-phi.vercel.app" target="_blank" rel="noreferrer">Open live project ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview" aria-hidden="true">
+              <div class="preview-window">
+                <div class="preview-bar"><i></i><i></i><i></i></div>
+                <div class="preview-ui">
+                  <div class="preview-sidebar"></div>
+                  <div class="preview-content">
+                    <div class="preview-line accent"></div>
+                    <div class="preview-line"></div>
+                    <div class="preview-line short"></div>
+                    <div class="preview-grid"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-index">03 / DESKTOP</div>
+              <h3>OneClick</h3>
+              <p>
+                A Windows desktop utility toolkit that helps non-technical users rename, organize, and clean files safely,
+                with undo capabilities to reduce risk.
+              </p>
+              <div class="tags">
+                <span class="tag">Windows</span>
+                <span class="tag">Desktop Utility</span>
+                <span class="tag">File Safety</span>
+              </div>
+              <div class="project-links">
+                <a href="https://github.com/Haka-MGB/OneClick" target="_blank" rel="noreferrer">View repository ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview" aria-hidden="true">
+              <div class="preview-window top">
+                <div class="preview-bar"><i></i><i></i><i></i></div>
+                <div class="preview-ui">
+                  <div class="preview-sidebar"></div>
+                  <div class="preview-content">
+                    <div class="preview-line accent"></div>
+                    <div class="preview-line"></div>
+                    <div class="preview-line short"></div>
+                    <div class="preview-grid"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-index">04 / AI AND HEALTHCARE</div>
+              <h3>iXi — Bone Fracture Detection</h3>
+              <p>
+                An AI-assisted medical imaging prototype exploring fracture detection using computer vision.
+                Includes a technical report and system architecture work.
+              </p>
+              <div class="tags">
+                <span class="tag">Python</span>
+                <span class="tag">Computer Vision</span>
+                <span class="tag">FastAPI</span>
+                <span class="tag">Responsible AI</span>
+              </div>
+              <div class="project-links">
+                <a href="https://github.com/Haka-MGB" target="_blank" rel="noreferrer">View profile for updates ↗</a>
+                <a href="https://dayporch.vercel.app" target="_blank" rel="noreferrer">Open live project ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview" aria-hidden="true">
+              <div class="preview-window">
+                <div class="preview-bar"><i></i><i></i><i></i></div>
+                <div class="preview-ui">
+                  <div class="preview-sidebar"></div>
+                  <div class="preview-content">
+                    <div class="preview-line accent"></div>
+                    <div class="preview-line"></div>
+                    <div class="preview-line short"></div>
+                    <div class="preview-grid"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-index">05 / COLLABORATIVE PLANNING</div>
+              <h3>Dayporch / SynchroList</h3>
+              <p>
+                Collaborative planning applications for shared tasks, schedules, groups, and day-to-day activities.
+                Explores team workflows, shared state, and practical database integration.
+              </p>
+              <div class="tags">
+                <span class="tag">Flutter</span>
+                <span class="tag">Firebase</span>
+                <span class="tag">Supabase</span>
+                <span class="tag">Collaboration</span>
+              </div>
+              <div class="project-links">
+                <a href="https://github.com/Haka-MGB" target="_blank" rel="noreferrer">View profile for updates ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card">
+            <div class="project-preview" aria-hidden="true">
+              <div class="preview-window top">
+                <div class="preview-bar"><i></i><i></i><i></i></div>
+                <div class="preview-ui">
+                  <div class="preview-sidebar"></div>
+                  <div class="preview-content">
+                    <div class="preview-line accent"></div>
+                    <div class="preview-line"></div>
+                    <div class="preview-line short"></div>
+                    <div class="preview-grid"><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-index">06 / WEB</div>
+              <h3>MU SDA PCM Website</h3>
+              <p>
+                A website concept for Mulungushi University SDA Public Campus Ministry, planned to present
+                the ministry clearly and support campus communication.
+              </p>
+              <div class="tags">
+                <span class="tag">HTML</span>
+                <span class="tag">CSS</span>
+                <span class="tag">JavaScript</span>
+                <span class="tag">Next.js</span>
+              </div>
+              <div class="project-links">
+                <a href="https://github.com/Haka-MGB" target="_blank" rel="noreferrer">View profile for updates ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="eyebrow">Capabilities</div>
+        <h2 class="section-heading">A versatile technical toolkit.</h2>
+        <div class="skills-grid">
+          <article class="skill-card">
+            <h3>Mobile and Web</h3>
+            <p>Flutter, Dart, React Native, Expo, HTML, CSS, JavaScript, Next.js, React, and responsive UI implementation.</p>
+          </article>
+          <article class="skill-card">
+            <h3>Backend and APIs</h3>
+            <p>Python, FastAPI, PHP, Node.js, Firebase, Supabase, REST APIs, SQL, SQLite, and PostgreSQL.</p>
+          </article>
+          <article class="skill-card">
+            <h3>AI and Vision</h3>
+            <p>Python, TensorFlow, PyTorch, Hugging Face, OpenCV, model prototyping, and responsible AI.</p>
+          </article>
+          <article class="skill-card">
+            <h3>IoT and Hardware</h3>
+            <p>ESP32, sensors, Firebase integration, system architecture, and low-cost prototyping.</p>
+          </article>
+          <article class="skill-card">
+            <h3>Design and HCI</h3>
+            <p>Wireframes, mobile UI/UX, user workflows, prototyping, branding, and usability analysis.</p>
+          </article>
+          <article class="skill-card">
+            <h3>Professional Skills</h3>
+            <p>Git and GitHub, technical reports, Windows administration, troubleshooting, teamwork, and clear communication.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section experience" id="experience">
+      <div class="container">
+        <div class="eyebrow">Experience</div>
+        <h2 class="section-heading">Education and hands-on work.</h2>
+        <div class="timeline">
+          <article class="timeline-item">
+            <div class="timeline-date">2027 · EXPECTED</div>
+            <div>
+              <h3>Bachelor of Science in Information Technology</h3>
+              <p>Mulungushi University · Coursework includes IoT, AI and LLMs, HCI, cybersecurity, cloud computing, and ICT project management.</p>
+            </div>
+          </article>
+          <article class="timeline-item">
+            <div class="timeline-date">CURRENT</div>
+            <div>
+              <h3>Independent Software Developer</h3>
+              <p>Building mobile, desktop, AI, and full-stack prototypes focused on privacy, local relevance, and practical usability.</p>
+            </div>
+          </article>
+          <article class="timeline-item">
+            <div class="timeline-date">ONGOING</div>
+            <div>
+              <h3>Assertive IT Support Services</h3>
+              <p>Freelance laptop repair, operating-system installation, diagnostics, and data recovery support.</p>
+            </div>
+          </article>
+          <article class="timeline-item">
+            <div class="timeline-date">CERTIFICATION</div>
+            <div>
+              <h3>Cisco · Introduction to IoT</h3>
+              <p>Foundational IoT concepts, connected systems, data, and real-world applications.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <div class="container">
+        <div class="eyebrow">Contact</div>
+        <h2>Let's build something meaningful.</h2>
+        <p>
+          Interested in my work or have a junior developer, internship, IT support, or freelance opportunity?
+          I would be glad to hear from you.
+        </p>
+        <a class="button button-primary" href="mailto:Hakamugubo@gmail.com?subject=Portfolio%20contact">Send an email</a>
+      </div>
     </section>
   </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>© <span id="year"></span> Hakahuna Mugubo</span>
+      <span>
+        <a href="https://github.com/Haka-MGB" target="_blank" rel="noreferrer">GitHub</a>
+        &nbsp;·&nbsp;
+        <a href="https://www.linkedin.com/in/hakahuna-mugubo" target="_blank" rel="noreferrer">LinkedIn</a>
+        &nbsp;·&nbsp;
+        <a href="mailto:Hakamugubo@gmail.com">Email</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
 </body>
 </html>

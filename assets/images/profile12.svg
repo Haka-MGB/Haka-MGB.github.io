@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Hakahuna Mugubo monogram">
+  <rect width="200" height="200" rx="40" fill="#15253a"/>
+  <circle cx="100" cy="100" r="72" fill="#0b1625" stroke="#2dd4bf" stroke-width="6"/>
+  <text x="100" y="119" fill="#2dd4bf" font-family="Arial, sans-serif" font-size="64" font-weight="700" text-anchor="middle">HM</text>
+</svg>
