@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DayPorch — Portfolio Presentation</title>
+  <style>
+    :root {
+      --ink: #2c2c2a;
+      --muted: #77766f;
+      --paper: #f7f6f1;
+      --white: #ffffff;
+      --purple: #6c63ff;
+      --tasks: #7f77dd;
+      --green: #1d9e75;
+      --orange: #d85a30;
+      --blue: #378add;
+      --pink: #d44280;
+      --line: rgba(44,44,42,.09);
+      --shadow: 0 24px 70px rgba(44,44,42,.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: #191916;
+    }
+    button { font: inherit; }
+    .deck {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    .slide.active {
+      display: grid;
+      animation: enter .55s cubic-bezier(.2,.75,.25,1);
+    }
+    @keyframes enter {
+      from { opacity: 0; transform: scale(.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .slide-inner {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      padding: 48px 64px 58px;
+      position: relative;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    .headline {
+      font-size: clamp(46px, 5.2vw, 82px);
+      line-height: .98;
+      letter-spacing: -.055em;
+      margin: 18px 0 22px;
+    }
+    .subhead {
+      max-width: 670px;
+      color: var(--muted);
+      font-size: clamp(18px, 1.55vw, 25px);
+      line-height: 1.45;
+    }
+
+    /* Cover */
+    .cover { grid-template-columns: 48% 52%; align-items: center; }
+    .cover-copy { z-index: 2; padding-left: 4vw; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      color: var(--purple);
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .brand-mark {
+      width: 44px; height: 44px;
+      border-radius: 13px;
+      display: grid; place-items: center;
+      color: white; background: var(--purple);
+      box-shadow: 0 10px 24px rgba(108,99,255,.24);
+    }
+    .brand-mark:before {
+      content: "";
+      width: 18px; height: 18px;
+      border: 5px solid white;
+      border-radius: 50%;
+      border-top-color: transparent;
+      transform: rotate(-35deg);
+    }
+    .cover .headline { max-width: 650px; }
+    .cover-meta { display: flex; gap: 28px; margin-top: 38px; }
+    .cover-meta div { border-left: 1px solid var(--line); padding-left: 14px; }
+    .cover-meta strong { display: block; font-size: 13px; margin-bottom: 5px; }
+    .cover-meta span { color: var(--muted); font-size: 12px; }
+    .cover-art {
+      height: 100%;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .orb {
+      position: absolute;
+      width: 44vw;
+      height: 44vw;
+      max-width: 650px;
+      max-height: 650px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #aaa4ff 0, #8078ed 38%, #6960d9 65%, #5952ba 100%);
+      right: -8vw;
+      top: 8%;
+      box-shadow: inset -30px -30px 70px rgba(67,57,150,.18);
+    }
+    .orb:after {
+      content: "";
+      position: absolute;
+      inset: 8%;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 50%;
+    }
+    .phone {
+      position: relative;
+      z-index: 3;
+      width: 290px;
+      height: 610px;
+      background: #171715;
+      border: 8px solid #171715;
+      border-radius: 38px;
+      box-shadow: 0 38px 80px rgba(45,40,116,.38);
+      transform: rotate(4deg) translate(18px, 8px);
+    }
+    .phone-screen {
+      height: 100%;
+      overflow: hidden;
+      border-radius: 30px;
+      background: #fff;
+      position: relative;
+    }
+    .island {
+      position: absolute; z-index: 5;
+      width: 78px; height: 22px;
+      top: 8px; left: calc(50% - 39px);
+      background: #171715; border-radius: 20px;
+    }
+
+    /* Shared phone UI */
+    .phone-status {
+      height: 38px;
+      padding: 14px 18px 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      font-weight: 800;
+    }
+    .app-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 10px; }
+    .app-title strong { display: block; font-size: 21px; letter-spacing: -.03em; }
+    .app-title span { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .round-btn {
+      width: 32px; height: 32px; border: 1px solid var(--line);
+      border-radius: 10px; display: grid; place-items: center;
+      color: var(--muted); background: #fff; font-size: 13px;
+    }
+    .filters { display: flex; gap: 6px; padding: 4px 16px 10px; }
+    .filter {
+      height: 26px; display: flex; align-items: center; padding: 0 10px;
+      border: 1px solid var(--line); border-radius: 20px;
+      font-size: 8px; color: #77766f;
+    }
+    .filter.active { color: white; background: var(--tasks); border-color: var(--tasks); }
+    .task-list { padding: 4px 16px; }
+    .task-card {
+      margin-bottom: 8px; min-height: 66px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: white; padding: 11px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .check {
+      width: 19px; height: 19px; border: 1.5px solid #d6d4cb;
+      border-radius: 50%; flex: none;
+    }
+    .check.done { background: var(--tasks); border-color: var(--tasks); position: relative; }
+    .check.done:after { content:""; position:absolute; width:7px;height:4px;border-left:1.5px solid white;border-bottom:1.5px solid white;left:5px;top:5px;transform:rotate(-45deg); }
+    .task-copy { flex: 1; }
+    .task-copy strong { display:block; font-size:10px; margin-bottom:5px; }
+    .task-copy span { font-size:8px; color:var(--muted); }
+    .tag { font-size:7px; border-radius:5px; padding:4px 5px; background:#f1f0fa; color:var(--tasks); }
+    .phone-nav {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 64px; background: rgba(255,255,255,.96);
+      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4,1fr) 38px 38px;
+      align-items: center; padding: 0 7px;
+    }
+    .nav-icon { text-align:center; color:#aaa9a2; font-size:15px; }
+    .nav-icon.active { color:var(--tasks); }
+    .nav-icon i { display:block; font-style:normal; font-size:8px; margin-top:3px; }
+    .nav-profile { width:28px;height:28px;border-radius:50%;background:#eceae2;margin:auto;display:grid;place-items:center;font-size:10px; }
+
+    /* Feature slides */
+    .feature {
+      grid-template-columns: 42% 58%;
+      align-items: center;
+    }
+    .feature-copy { padding: 2vw 2vw 2vw 3vw; z-index: 2; }
+    .feature-copy .headline { font-size: clamp(44px, 4.5vw, 72px); max-width: 620px; }
+    .feature-list { display: flex; flex-direction: column; gap: 12px; margin-top: 34px; }
+    .feature-item { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; }
+    .feature-item .icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 16px;
+    }
+    .feature-visual {
+      height: calc(100% - 20px);
+      border-radius: 28px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      margin: 10px 0;
+    }
+    .visual-purple { background: #eceafd; }
+    .visual-green { background: #e5f3ee; }
+    .visual-orange { background: #fae9e2; }
+    .visual-blue { background: #e8f1fa; }
+    .feature-phone { width: 330px; height: 610px; transform: rotate(-2deg); }
+    .floating-card {
+      position:absolute; z-index:5;
+      background:white; border:1px solid var(--line);
+      border-radius:15px; box-shadow:var(--shadow);
+      font-size:11px;
+    }
+
+    /* Timetable visual */
+    .calendar-mini { padding: 10px 16px 6px; }
+    .month-row { display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;margin-bottom:10px; }
+    .weekdays,.days { display:grid;grid-template-columns:repeat(7,1fr);text-align:center; }
+    .weekdays span { color:var(--muted);font-size:7px;padding-bottom:6px; }
+    .days span { height:31px;display:grid;place-items:center;font-size:8px;position:relative; }
+    .days .selected { background:var(--green);color:white;border-radius:50%;width:25px;height:25px;margin:auto; }
+    .days .dot:after { content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:var(--green);bottom:2px;left:calc(50% - 1.5px); }
+    .event-list { padding:9px 16px; }
+    .event-row { display:flex;align-items:center;gap:9px;margin-bottom:8px; }
+    .event-time { width:38px;text-align:right;font-size:7px;color:var(--muted); }
+    .event-bar { height:52px;flex:1;border-radius:9px;padding:9px;border-left:3px solid var(--green);background:#eef7f3; }
+    .event-bar strong { display:block;font-size:9px;margin-bottom:5px; }
+    .event-bar span { font-size:7px;color:var(--muted); }
+    .timetable-badge { right:-32px; top:112px; padding:12px 14px; color:var(--green); }
+    .timetable-badge strong { display:block;font-size:18px; }
+
+    /* Groups visual */
+    .group-list { padding:8px 16px; }
+    .group-card { border:1px solid var(--line);border-radius:12px;padding:11px;display:flex;align-items:center;gap:10px;margin-bottom:8px; }
+    .group-emoji { width:40px;height:40px;border-radius:12px;background:#fff1ea;display:grid;place-items:center;font-size:18px; }
+    .group-card strong { display:block;font-size:10px;margin-bottom:4px; }
+    .group-card span { font-size:8px;color:var(--muted); }
+    .avatars { margin-left:auto;display:flex; }
+    .avatar { width:20px;height:20px;border:2px solid white;border-radius:50%;margin-left:-6px;display:grid;place-items:center;font-size:7px;color:white; }
+    .invite-card { left:-30px;bottom:95px;padding:13px 16px; }
+    .invite-code { margin-top:8px;font-size:16px;font-weight:800;letter-spacing:.12em;color:var(--orange); }
+
+    /* Stream visual */
+    .stream-list { padding:8px 16px; }
+    .stream-card { border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px; }
+    .stream-top { display:flex;align-items:center;gap:9px; }
+    .stream-cover { width:39px;height:39px;border-radius:9px;background:#eaf3fb;display:grid;place-items:center;font-size:16px;color:var(--blue); }
+    .stream-info strong { display:block;font-size:9px;margin-bottom:4px; }
+    .stream-info span { font-size:7px;color:var(--muted); }
+    .progress-row { display:flex;align-items:center;gap:7px;margin-top:9px;font-size:7px;color:var(--muted); }
+    .progress-track { height:4px;flex:1;border-radius:4px;background:#ecebe5;overflow:hidden; }
+    .progress-fill { height:100%;border-radius:4px;background:var(--blue); }
+    .sync-card { right:-20px;bottom:122px;padding:12px 14px;display:flex;align-items:center;gap:9px; }
+    .sync-wave { display:flex;gap:2px;align-items:center;height:20px; }
+    .sync-wave i { width:3px;border-radius:3px;background:var(--blue);display:block; }
+
+    /* Watch / final collage */
+    .watch-slide { grid-template-columns:48% 52%;align-items:center;background:#171716;color:white; }
+    .watch-slide .eyebrow { color:#d44280; }
+    .watch-slide .headline { font-size:clamp(42px,3.9vw,58px); }
+    .watch-slide .headline { color:white; }
+    .watch-slide .subhead { color:#aaa9a2; }
+    .watch-copy { padding-left:4vw; }
+    .watch-visual { height:100%;position:relative;display:grid;place-items:center;overflow:hidden; }
+    .watch-glow { position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#8e315f 0,#54223f 45%,transparent 68%);right:-80px; }
+    .watch-window {
+      position:relative;z-index:3;width:min(520px,42vw);height:410px;border-radius:24px;
+      background:#252521;border:1px solid rgba(255,255,255,.09);
+      box-shadow:0 40px 100px rgba(0,0,0,.45);
+      transform:rotate(2deg);padding:18px;
+    }
+    .video-frame { height:270px;border-radius:14px;background:linear-gradient(145deg,#274b66,#182e42);position:relative;overflow:hidden; }
+    .video-frame:before { content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#ee8c74;right:-70px;bottom:-120px;opacity:.8; }
+    .video-frame:after { content:"▶";position:absolute;left:calc(50% - 24px);top:calc(50% - 24px);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);color:#252521;display:grid;place-items:center;padding-left:3px;font-size:15px; }
+    .watch-controls { display:flex;align-items:center;gap:12px;padding-top:16px;font-size:10px;color:#bbb; }
+    .watch-controls .track { flex:1;height:4px;background:#555;border-radius:4px;overflow:hidden; }
+    .watch-controls .track i { display:block;width:58%;height:100%;background:var(--pink); }
+    .voice-pill { position:absolute;z-index:5;right:-20px;bottom:-25px;width:170px;padding:12px;border-radius:16px;background:white;color:var(--ink);box-shadow:var(--shadow); }
+    .voice-pill strong { font-size:10px; }
+    .voice-pill div { display:flex;margin-top:9px; }
+    .voice-pill .avatar { width:28px;height:28px;margin-left:-5px;font-size:9px; }
+    .watch-stats { display:flex;gap:14px;margin-top:36px; }
+    .watch-stat { min-width:110px;border-left:1px solid rgba(255,255,255,.12);padding-left:14px; }
+    .watch-stat strong { display:block;color:white;font-size:18px;margin-bottom:4px; }
+    .watch-stat span { color:#aaa9a2;font-size:11px; }
+
+    /* End slide */
+    .end-slide { place-items:center;text-align:center;background:#f7f6f1; }
+    .end-card { max-width:760px; }
+    .end-logo { width:86px;height:86px;margin:0 auto 28px;border-radius:26px;background:var(--purple);display:grid;place-items:center;color:white;box-shadow:0 20px 50px rgba(108,99,255,.22); }
+    .end-logo:before { content:"";width:38px;height:38px;border:10px solid white;border-radius:50%;border-top-color:transparent;transform:rotate(-35deg); }
+    .end-slide .headline { font-size:clamp(48px,6vw,92px);margin-bottom:18px; }
+    .stack { display:flex;justify-content:center;gap:8px;margin-top:34px;flex-wrap:wrap; }
+    .stack span { border:1px solid var(--line);background:white;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:700;color:var(--muted); }
+
+    /* controls */
+    .controls {
+      position: fixed; z-index: 100;
+      left: 50%; bottom: 18px; transform: translateX(-50%);
+      height: 38px; display: flex; align-items: center; gap: 5px;
+      padding: 5px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      background: rgba(30,30,27,.88);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.16);
+      color: white;
+    }
+    .controls button {
+      width: 28px;height:28px;border:0;border-radius:50%;
+      background:transparent;color:white;cursor:pointer;
+      display:grid;place-items:center;font-size:13px;
+    }
+    .controls button:hover { background:rgba(255,255,255,.12); }
+    .counter { min-width:50px;text-align:center;font-size:10px;font-weight:700;color:#c9c8c1; }
+    .progress-bar {
+      position: fixed; z-index:101;left:0;bottom:0;width:100%;height:3px;
+      background:rgba(255,255,255,.12);
+    }
+    .progress-bar i { display:block;height:100%;background:var(--purple);transition:width .35s ease; }
+    .slide-number {
+      position:absolute;right:25px;top:22px;font-size:10px;font-weight:800;
+      color:rgba(44,44,42,.35);letter-spacing:.1em;
+    }
+    .watch-slide .slide-number { color:rgba(255,255,255,.35); }
+
+    @media (max-aspect-ratio: 4/3) {
+      .slide-inner { padding:34px 42px 52px; }
+      .feature { grid-template-columns:44% 56%; }
+      .feature-phone { width:290px;height:530px; }
+      .phone { width:260px;height:550px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <!-- 1: Cover -->
+    <section class="slide active">
+      <div class="slide-inner cover">
+        <div class="cover-copy">
+          <div class="brand"><span class="brand-mark"></span> dayporch</div>
+          <h1 class="headline">Plan together.<br>Achieve together.</h1>
+          <p class="subhead">A shared productivity platform for tasks, schedules, groups, and shared moments.</p>
+          <div class="cover-meta">
+            <div><strong>Flutter</strong><span>Cross-platform UI</span></div>
+            <div><strong>Supabase</strong><span>Auth & realtime data</span></div>
+            <div><strong>LiveKit</strong><span>Voice & video</span></div>
+          </div>
+        </div>
+        <div class="cover-art">
+          <div class="orb"></div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="island"></div>
+              <div class="phone-status"><span>9:41</span><span>● ●●</span></div>
+              <div class="app-head">
+                <div class="app-title"><strong>Tasks</strong><span>4 pending · 2 done</span></div>
+                <div class="round-btn">⌘</div>
+              </div>
+              <div class="filters">
+                <div class="filter active">All</div><div class="filter">Today</div><div class="filter">To do</div>
+              </div>
+              <div class="task-list">
+                <div class="task-card"><div class="check"></div><div class="task-copy"><strong>Prepare project proposal</strong><span>Today · 4:00 PM</span></div><span class="tag">High</span></div>
+                <div class="task-card"><div class="check done"></div><div class="task-copy"><strong>Review weekly goals</strong><span>Completed</span></div><span class="tag">Personal</span></div>
+                <div class="task-card"><div class="check"></div><div class="task-copy"><strong>Grocery run</strong><span>Tomorrow · 10:30 AM</span></div><span class="tag">Home</span></div>
+                <div class="task-card"><div class="check"></div><div class="task-copy"><strong>Call design team</strong><span>Friday · 2:00 PM</span></div><span class="tag">Work</span></div>
+              </div>
+              <div class="phone-nav">
+                <div class="nav-icon active">✓<i>Tasks</i></div>
+                <div class="nav-icon">▦<i>Timetable</i></div>
+                <div class="nav-icon">◎<i>Groups</i></div>
+                <div class="nav-icon">♫<i>Stream</i></div>
+                <div class="nav-profile">♧</div>
+                <div class="nav-profile">•••</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2: Tasks -->
+    <section class="slide">
+      <div class="slide-inner feature">
+        <span class="slide-number">02 / 07</span>
+        <div class="feature-copy">
+          <div class="eyebrow" style="color:var(--tasks)"><span class="eyebrow-dot"></span>Core productivity</div>
+          <h2 class="headline">Turn intentions<br>into progress.</h2>
+          <p class="subhead">Keep every priority visible with flexible lists and a focused Kanban workflow.</p>
+          <div class="feature-list">
+            <div class="feature-item"><span class="icon" style="background:#eceafd;color:var(--tasks)">✓</span>Quick add and smart filters</div>
+            <div class="feature-item"><span class="icon" style="background:#eceafd;color:var(--tasks)">▦</span>List or Kanban view</div>
+            <div class="feature-item"><span class="icon" style="background:#eceafd;color:var(--tasks)">◷</span>Due dates and priorities</div>
+          </div>
+        </div>
+        <div class="feature-visual visual-purple">
+          <div class="phone feature-phone">
+            <div class="phone-screen">
+              <div class="island"></div>
+              <div class="phone-status"><span>9:41</span><span>● ●●</span></div>
+              <div class="app-head"><div class="app-title"><strong>Tasks</strong><span>4 pending · 2 done</span></div><div class="round-btn">▦</div></div>
+              <div class="filters"><div class="filter active">All</div><div class="filter">Today</div><div class="filter">To do</div><div class="filter">Done</div></div>
+              <div class="task-list">
+                <div class="task-card"><div class="check"></div><div class="task-copy"><strong>Prepare project proposal</strong><span>Today · 4:00 PM</span></div><span class="tag">High</span></div>
+                <div class="task-card"><div class="check"></div><div class="task-copy"><strong>Update the presentation</strong><span>Today · 6:30 PM</span></div><span class="tag">Work</span></div>
+                <div class="task-card"><div class="check done"></div><div class="task-copy"><strong>Review weekly goals</strong><span>Completed 9:10 AM</span></div><span class="tag">Personal</span></div>
+                <div class="task-card"><div class="check"></div><div class="task-copy"><strong>Grocery run</strong><span>Tomorrow · 10:30 AM</span></div><span class="tag">Home</span></div>
+                <div class="task-card"><div class="check"></div><div class="task-copy"><strong>Call design team</strong><span>Friday · 2:00 PM</span></div><span class="tag">Work</span></div>
+              </div>
+              <div class="phone-nav"><div class="nav-icon active">✓<i>Tasks</i></div><div class="nav-icon">▦<i>Timetable</i></div><div class="nav-icon">◎<i>Groups</i></div><div class="nav-icon">♫<i>Stream</i></div><div class="nav-profile">♧</div><div class="nav-profile">•••</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3: Timetable -->
+    <section class="slide">
+      <div class="slide-inner feature">
+        <span class="slide-number">03 / 07</span>
+        <div class="feature-copy">
+          <div class="eyebrow" style="color:var(--green)"><span class="eyebrow-dot"></span>Smart scheduling</div>
+          <h2 class="headline">Your week,<br>at a glance.</h2>
+          <p class="subhead">A clean calendar for classes, appointments, and the moments that matter.</p>
+          <div class="feature-list">
+            <div class="feature-item"><span class="icon" style="background:#e5f3ee;color:var(--green)">▦</span>Month and week views</div>
+            <div class="feature-item"><span class="icon" style="background:#e5f3ee;color:var(--green)">⌕</span>Timetable image upload</div>
+            <div class="feature-item"><span class="icon" style="background:#e5f3ee;color:var(--green)">◷</span>Day-by-day timeline</div>
+          </div>
+        </div>
+        <div class="feature-visual visual-green">
+          <div class="floating-card timetable-badge"><strong>8</strong>classes this week</div>
+          <div class="phone feature-phone">
+            <div class="phone-screen">
+              <div class="island"></div>
+              <div class="phone-status"><span>9:41</span><span>● ●●</span></div>
+              <div class="app-head"><div class="app-title"><strong>Timetable</strong><span>December 2026</span></div><div class="round-btn">▦</div></div>
+              <div class="calendar-mini">
+                <div class="month-row"><span>‹</span><span>December</span><span>›</span></div>
+                <div class="weekdays"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+                <div class="days">
+                  <span>30</span><span class="dot">1</span><span>2</span><span class="dot">3</span><span>4</span><span>5</span><span>6</span>
+                  <span>7</span><span>8</span><span class="dot">9</span><span class="selected">10</span><span class="dot">11</span><span>12</span><span>13</span>
+                  <span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+                  <span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+                </div>
+              </div>
+              <div class="event-list">
+                <div class="event-row"><div class="event-time">9:00<br>AM</div><div class="event-bar"><strong>Product Design</strong><span>Room 204 · 90 min</span></div></div>
+                <div class="event-row"><div class="event-time">11:30<br>AM</div><div class="event-bar" style="border-left-color:#63a59a;background:#f1f7f5"><strong>Team Stand-up</strong><span>Online · 30 min</span></div></div>
+                <div class="event-row"><div class="event-time">2:00<br>PM</div><div class="event-bar" style="border-left-color:#8eb7ad;background:#f5f8f7"><strong>Development Lab</strong><span>Lab B · 2 hrs</span></div></div>
+              </div>
+              <div class="phone-nav"><div class="nav-icon">✓<i>Tasks</i></div><div class="nav-icon active" style="color:var(--green)">▦<i>Timetable</i></div><div class="nav-icon">◎<i>Groups</i></div><div class="nav-icon">♫<i>Stream</i></div><div class="nav-profile">♧</div><div class="nav-profile">•••</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4: Groups -->
+    <section class="slide">
+      <div class="slide-inner feature">
+        <span class="slide-number">04 / 07</span>
+        <div class="feature-copy">
+          <div class="eyebrow" style="color:var(--orange)"><span class="eyebrow-dot"></span>Shared spaces</div>
+          <h2 class="headline">Move forward,<br>as a team.</h2>
+          <p class="subhead">Create focused spaces for household, study, work, or any circle that shares goals.</p>
+          <div class="feature-list">
+            <div class="feature-item"><span class="icon" style="background:#fae9e2;color:var(--orange)">◎</span>Invite members by code</div>
+            <div class="feature-item"><span class="icon" style="background:#fae9e2;color:var(--orange)">✓</span>Shared tasks and updates</div>
+            <div class="feature-item"><span class="icon" style="background:#fae9e2;color:var(--orange)">↗</span>Real-time collaboration</div>
+          </div>
+        </div>
+        <div class="feature-visual visual-orange">
+          <div class="floating-card invite-card"><span>Group invite</span><div class="invite-code">DP-4821</div></div>
+          <div class="phone feature-phone">
+            <div class="phone-screen">
+              <div class="island"></div>
+              <div class="phone-status"><span>9:41</span><span>● ●●</span></div>
+              <div class="app-head"><div class="app-title"><strong>Groups</strong><span>3 shared spaces</span></div><div class="round-btn">⌗</div></div>
+              <div class="group-list">
+                <div class="group-card"><div class="group-emoji">🏠</div><div><strong>Home Circle</strong><span>6 tasks · 4 members</span></div><div class="avatars"><div class="avatar" style="background:#7f77dd">A</div><div class="avatar" style="background:#1d9e75">M</div><div class="avatar" style="background:#d85a30">+2</div></div></div>
+                <div class="group-card"><div class="group-emoji" style="background:#edf3ff">🎓</div><div><strong>Design Study</strong><span>12 tasks · 8 members</span></div><div class="avatars"><div class="avatar" style="background:#378add">J</div><div class="avatar" style="background:#d44280">S</div><div class="avatar" style="background:#6c63ff">+6</div></div></div>
+                <div class="group-card"><div class="group-emoji" style="background:#edf7ef">💼</div><div><strong>Project Team</strong><span>9 tasks · 5 members</span></div><div class="avatars"><div class="avatar" style="background:#1d9e75">T</div><div class="avatar" style="background:#ba7517">K</div><div class="avatar" style="background:#d85a30">+3</div></div></div>
+              </div>
+              <div class="phone-nav"><div class="nav-icon">✓<i>Tasks</i></div><div class="nav-icon">▦<i>Timetable</i></div><div class="nav-icon active" style="color:var(--orange)">◎<i>Groups</i></div><div class="nav-icon">♫<i>Stream</i></div><div class="nav-profile">♧</div><div class="nav-profile">•••</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5: Stream -->
+    <section class="slide">
+      <div class="slide-inner feature">
+        <span class="slide-number">05 / 07</span>
+        <div class="feature-copy">
+          <div class="eyebrow" style="color:var(--blue)"><span class="eyebrow-dot"></span>Shared content</div>
+          <h2 class="headline">Experience<br>the same story.</h2>
+          <p class="subhead">Read, listen, and learn together while keeping everyone in sync.</p>
+          <div class="feature-list">
+            <div class="feature-item"><span class="icon" style="background:#e8f1fa;color:var(--blue)">▤</span>Books and documents</div>
+            <div class="feature-item"><span class="icon" style="background:#e8f1fa;color:var(--blue)">♫</span>Audio and playlists</div>
+            <div class="feature-item"><span class="icon" style="background:#e8f1fa;color:var(--blue)">≋</span>Member progress sync</div>
+          </div>
+        </div>
+        <div class="feature-visual visual-blue">
+          <div class="floating-card sync-card"><span>Now synced</span><span class="sync-wave"><i style="height:8px"></i><i style="height:15px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:18px"></i></span></div>
+          <div class="phone feature-phone">
+            <div class="phone-screen">
+              <div class="island"></div>
+              <div class="phone-status"><span>9:41</span><span>● ●●</span></div>
+              <div class="app-head"><div class="app-title"><strong>Stream</strong><span>Read & listen together</span></div></div>
+              <div class="stream-list">
+                <div class="stream-card"><div class="stream-top"><div class="stream-cover">▤</div><div class="stream-info"><strong>Design for Everyone</strong><span>Book · Sarah Chen</span></div></div><div class="progress-row"><span>You</span><div class="progress-track"><div class="progress-fill" style="width:68%"></div></div><b>68%</b></div></div>
+                <div class="stream-card"><div class="stream-top"><div class="stream-cover" style="background:#f6edf5;color:var(--pink)">♫</div><div class="stream-info"><strong>Focus & Flow</strong><span>Playlist · 24 tracks</span></div></div><div class="progress-row"><span>Mia</span><div class="progress-track"><div class="progress-fill" style="width:42%;background:var(--pink)"></div></div><b>42%</b></div></div>
+                <div class="stream-card"><div class="stream-top"><div class="stream-cover" style="background:#edf6ef;color:var(--green)">♪</div><div class="stream-info"><strong>The Daily Brief</strong><span>Audio · 18 min</span></div></div><div class="progress-row"><span>Alex</span><div class="progress-track"><div class="progress-fill" style="width:86%;background:var(--green)"></div></div><b>86%</b></div></div>
+              </div>
+              <div class="phone-nav"><div class="nav-icon">✓<i>Tasks</i></div><div class="nav-icon">▦<i>Timetable</i></div><div class="nav-icon">◎<i>Groups</i></div><div class="nav-icon active" style="color:var(--blue)">♫<i>Stream</i></div><div class="nav-profile">♧</div><div class="nav-profile">•••</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6: Watch Together -->
+    <section class="slide">
+      <div class="slide-inner watch-slide">
+        <span class="slide-number">06 / 07</span>
+        <div class="watch-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Watch Together</div>
+          <h2 class="headline">One room.<br>One moment.</h2>
+          <p class="subhead">Shared playback, live reactions, and built-in voice for the most social way to watch.</p>
+          <div class="watch-stats">
+            <div class="watch-stat"><strong>Realtime</strong><span>Shared playback</span></div>
+            <div class="watch-stat"><strong>LiveKit</strong><span>Voice & video</span></div>
+          </div>
+        </div>
+        <div class="watch-visual">
+          <div class="watch-glow"></div>
+          <div class="watch-window">
+            <div class="video-frame"></div>
+            <div class="watch-controls"><span>▶</span><div class="track"><i></i></div><span>24:18</span><span>⚙</span></div>
+            <div class="voice-pill"><strong>In this room · 4</strong><div><div class="avatar" style="background:#7f77dd">A</div><div class="avatar" style="background:#1d9e75">M</div><div class="avatar" style="background:#378add">J</div><div class="avatar" style="background:#d44280">S</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7: End -->
+    <section class="slide">
+      <div class="slide-inner end-slide">
+        <span class="slide-number">07 / 07</span>
+        <div class="end-card">
+          <div class="end-logo"></div>
+          <h2 class="headline">Built for<br>shared momentum.</h2>
+          <p class="subhead" style="margin:0 auto">A complete Flutter experience where planning, schedules, groups, and media stay connected.</p>
+          <div class="stack">
+            <span>Flutter</span><span>Dart</span><span>Supabase</span><span>PostgreSQL</span><span>LiveKit</span><span>Riverpod</span><span>GoRouter</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="controls" aria-label="Presentation controls">
+    <button id="prev" title="Previous slide">‹</button>
+    <div class="counter"><span id="current">1</span> / <span id="total">7</span></div>
+    <button id="next" title="Next slide">›</button>
+    <button id="play" title="Auto play">▶</button>
+  </div>
+  <div class="progress-bar"><i id="progress"></i></div>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const currentEl = document.getElementById('current');
+    const totalEl = document.getElementById('total');
+    const progressEl = document.getElementById('progress');
+    const playBtn = document.getElementById('play');
+    let current = 0;
+    let timer = null;
+    totalEl.textContent = slides.length;
+
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+      currentEl.textContent = current + 1;
+      progressEl.style.width = ((current + 1) / slides.length * 100) + '%';
+    }
+    function next() { show(current + 1); }
+    function prev() { show(current - 1); }
+    function stopAuto() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      playBtn.textContent = '▶';
+      playBtn.title = 'Auto play';
+    }
+    function toggleAuto() {
+      if (timer) { stopAuto(); return; }
+      timer = setInterval(next, 5000);
+      playBtn.textContent = 'Ⅱ';
+      playBtn.title = 'Pause';
+    }
+    document.getElementById('next').addEventListener('click', () => { stopAuto(); next(); });
+    document.getElementById('prev').addEventListener('click', () => { stopAuto(); prev(); });
+    playBtn.addEventListener('click', toggleAuto);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === ' ') { stopAuto(); next(); }
+      if (event.key === 'ArrowLeft') { stopAuto(); prev(); }
+      if (event.key === 'Home') show(0);
+      if (event.key === 'End') show(slides.length - 1);
+    });
+    let touchStart = null;
+    document.addEventListener('touchstart', e => { touchStart = e.changedTouches[0].clientX; }, {passive:true});
+    document.addEventListener('touchend', e => {
+      if (touchStart === null) return;
+      const delta = e.changedTouches[0].clientX - touchStart;
+      if (Math.abs(delta) > 50) { stopAuto(); delta < 0 ? next() : prev(); }
+      touchStart = null;
+    }, {passive:true});
+    show(0);
+  </script>
+</body>
+</html>

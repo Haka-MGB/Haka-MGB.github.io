@@ -1,0 +1,449 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UnseenCampus</title><style>
+    :root {
+      --ink: #2c2c2a;
+      --muted: #77766f;
+      --paper: #f7f6f1;
+      --white: #ffffff;
+      --purple: #6c63ff;
+      --tasks: #7f77dd;
+      --green: #1d9e75;
+      --orange: #d85a30;
+      --blue: #378add;
+      --pink: #d44280;
+      --line: rgba(44,44,42,.09);
+      --shadow: 0 24px 70px rgba(44,44,42,.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: #191916;
+    }
+    button { font: inherit; }
+    .deck {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      background: var(--paper);
+      overflow: hidden;
+    }
+    .slide.active {
+      display: grid;
+      animation: enter .55s cubic-bezier(.2,.75,.25,1);
+    }
+    @keyframes enter {
+      from { opacity: 0; transform: scale(.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .slide-inner {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      padding: 48px 64px 58px;
+      position: relative;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    .headline {
+      font-size: clamp(46px, 5.2vw, 82px);
+      line-height: .98;
+      letter-spacing: -.055em;
+      margin: 18px 0 22px;
+    }
+    .subhead {
+      max-width: 670px;
+      color: var(--muted);
+      font-size: clamp(18px, 1.55vw, 25px);
+      line-height: 1.45;
+    }
+
+    /* Cover */
+    .cover { grid-template-columns: 48% 52%; align-items: center; }
+    .cover-copy { z-index: 2; padding-left: 4vw; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      color: var(--purple);
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .brand-mark {
+      width: 44px; height: 44px;
+      border-radius: 13px;
+      display: grid; place-items: center;
+      color: white; background: var(--purple);
+      box-shadow: 0 10px 24px rgba(108,99,255,.24);
+    }
+    .brand-mark:before {
+      content: "";
+      width: 18px; height: 18px;
+      border: 5px solid white;
+      border-radius: 50%;
+      border-top-color: transparent;
+      transform: rotate(-35deg);
+    }
+    .cover .headline { max-width: 650px; }
+    .cover-meta { display: flex; gap: 28px; margin-top: 38px; }
+    .cover-meta div { border-left: 1px solid var(--line); padding-left: 14px; }
+    .cover-meta strong { display: block; font-size: 13px; margin-bottom: 5px; }
+    .cover-meta span { color: var(--muted); font-size: 12px; }
+    .cover-art {
+      height: 100%;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .orb {
+      position: absolute;
+      width: 44vw;
+      height: 44vw;
+      max-width: 650px;
+      max-height: 650px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #aaa4ff 0, #8078ed 38%, #6960d9 65%, #5952ba 100%);
+      right: -8vw;
+      top: 8%;
+      box-shadow: inset -30px -30px 70px rgba(67,57,150,.18);
+    }
+    .orb:after {
+      content: "";
+      position: absolute;
+      inset: 8%;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 50%;
+    }
+    .phone {
+      position: relative;
+      z-index: 3;
+      width: 290px;
+      height: 610px;
+      background: #171715;
+      border: 8px solid #171715;
+      border-radius: 38px;
+      box-shadow: 0 38px 80px rgba(45,40,116,.38);
+      transform: rotate(4deg) translate(18px, 8px);
+    }
+    .phone-screen {
+      height: 100%;
+      overflow: hidden;
+      border-radius: 30px;
+      background: #fff;
+      position: relative;
+    }
+    .island {
+      position: absolute; z-index: 5;
+      width: 78px; height: 22px;
+      top: 8px; left: calc(50% - 39px);
+      background: #171715; border-radius: 20px;
+    }
+
+    /* Shared phone UI */
+    .phone-status {
+      height: 38px;
+      padding: 14px 18px 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8px;
+      font-weight: 800;
+    }
+    .app-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 10px; }
+    .app-title strong { display: block; font-size: 21px; letter-spacing: -.03em; }
+    .app-title span { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .round-btn {
+      width: 32px; height: 32px; border: 1px solid var(--line);
+      border-radius: 10px; display: grid; place-items: center;
+      color: var(--muted); background: #fff; font-size: 13px;
+    }
+    .filters { display: flex; gap: 6px; padding: 4px 16px 10px; }
+    .filter {
+      height: 26px; display: flex; align-items: center; padding: 0 10px;
+      border: 1px solid var(--line); border-radius: 20px;
+      font-size: 8px; color: #77766f;
+    }
+    .filter.active { color: white; background: var(--tasks); border-color: var(--tasks); }
+    .task-list { padding: 4px 16px; }
+    .task-card {
+      margin-bottom: 8px; min-height: 66px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: white; padding: 11px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .check {
+      width: 19px; height: 19px; border: 1.5px solid #d6d4cb;
+      border-radius: 50%; flex: none;
+    }
+    .check.done { background: var(--tasks); border-color: var(--tasks); position: relative; }
+    .check.done:after { content:""; position:absolute; width:7px;height:4px;border-left:1.5px solid white;border-bottom:1.5px solid white;left:5px;top:5px;transform:rotate(-45deg); }
+    .task-copy { flex: 1; }
+    .task-copy strong { display:block; font-size:10px; margin-bottom:5px; }
+    .task-copy span { font-size:8px; color:var(--muted); }
+    .tag { font-size:7px; border-radius:5px; padding:4px 5px; background:#f1f0fa; color:var(--tasks); }
+    .phone-nav {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 64px; background: rgba(255,255,255,.96);
+      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4,1fr) 38px 38px;
+      align-items: center; padding: 0 7px;
+    }
+    .nav-icon { text-align:center; color:#aaa9a2; font-size:15px; }
+    .nav-icon.active { color:var(--tasks); }
+    .nav-icon i { display:block; font-style:normal; font-size:8px; margin-top:3px; }
+    .nav-profile { width:28px;height:28px;border-radius:50%;background:#eceae2;margin:auto;display:grid;place-items:center;font-size:10px; }
+
+    /* Feature slides */
+    .feature {
+      grid-template-columns: 42% 58%;
+      align-items: center;
+    }
+    .feature-copy { padding: 2vw 2vw 2vw 3vw; z-index: 2; }
+    .feature-copy .headline { font-size: clamp(44px, 4.5vw, 72px); max-width: 620px; }
+    .feature-list { display: flex; flex-direction: column; gap: 12px; margin-top: 34px; }
+    .feature-item { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; }
+    .feature-item .icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 16px;
+    }
+    .feature-visual {
+      height: calc(100% - 20px);
+      border-radius: 28px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      margin: 10px 0;
+    }
+    .visual-purple { background: #eceafd; }
+    .visual-green { background: #e5f3ee; }
+    .visual-orange { background: #fae9e2; }
+    .visual-blue { background: #e8f1fa; }
+    .feature-phone { width: 330px; height: 610px; transform: rotate(-2deg); }
+    .floating-card {
+      position:absolute; z-index:5;
+      background:white; border:1px solid var(--line);
+      border-radius:15px; box-shadow:var(--shadow);
+      font-size:11px;
+    }
+
+    /* Timetable visual */
+    .calendar-mini { padding: 10px 16px 6px; }
+    .month-row { display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;margin-bottom:10px; }
+    .weekdays,.days { display:grid;grid-template-columns:repeat(7,1fr);text-align:center; }
+    .weekdays span { color:var(--muted);font-size:7px;padding-bottom:6px; }
+    .days span { height:31px;display:grid;place-items:center;font-size:8px;position:relative; }
+    .days .selected { background:var(--green);color:white;border-radius:50%;width:25px;height:25px;margin:auto; }
+    .days .dot:after { content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:var(--green);bottom:2px;left:calc(50% - 1.5px); }
+    .event-list { padding:9px 16px; }
+    .event-row { display:flex;align-items:center;gap:9px;margin-bottom:8px; }
+    .event-time { width:38px;text-align:right;font-size:7px;color:var(--muted); }
+    .event-bar { height:52px;flex:1;border-radius:9px;padding:9px;border-left:3px solid var(--green);background:#eef7f3; }
+    .event-bar strong { display:block;font-size:9px;margin-bottom:5px; }
+    .event-bar span { font-size:7px;color:var(--muted); }
+    .timetable-badge { right:-32px; top:112px; padding:12px 14px; color:var(--green); }
+    .timetable-badge strong { display:block;font-size:18px; }
+
+    /* Groups visual */
+    .group-list { padding:8px 16px; }
+    .group-card { border:1px solid var(--line);border-radius:12px;padding:11px;display:flex;align-items:center;gap:10px;margin-bottom:8px; }
+    .group-emoji { width:40px;height:40px;border-radius:12px;background:#fff1ea;display:grid;place-items:center;font-size:18px; }
+    .group-card strong { display:block;font-size:10px;margin-bottom:4px; }
+    .group-card span { font-size:8px;color:var(--muted); }
+    .avatars { margin-left:auto;display:flex; }
+    .avatar { width:20px;height:20px;border:2px solid white;border-radius:50%;margin-left:-6px;display:grid;place-items:center;font-size:7px;color:white; }
+    .invite-card { left:-30px;bottom:95px;padding:13px 16px; }
+    .invite-code { margin-top:8px;font-size:16px;font-weight:800;letter-spacing:.12em;color:var(--orange); }
+
+    /* Stream visual */
+    .stream-list { padding:8px 16px; }
+    .stream-card { border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px; }
+    .stream-top { display:flex;align-items:center;gap:9px; }
+    .stream-cover { width:39px;height:39px;border-radius:9px;background:#eaf3fb;display:grid;place-items:center;font-size:16px;color:var(--blue); }
+    .stream-info strong { display:block;font-size:9px;margin-bottom:4px; }
+    .stream-info span { font-size:7px;color:var(--muted); }
+    .progress-row { display:flex;align-items:center;gap:7px;margin-top:9px;font-size:7px;color:var(--muted); }
+    .progress-track { height:4px;flex:1;border-radius:4px;background:#ecebe5;overflow:hidden; }
+    .progress-fill { height:100%;border-radius:4px;background:var(--blue); }
+    .sync-card { right:-20px;bottom:122px;padding:12px 14px;display:flex;align-items:center;gap:9px; }
+    .sync-wave { display:flex;gap:2px;align-items:center;height:20px; }
+    .sync-wave i { width:3px;border-radius:3px;background:var(--blue);display:block; }
+
+    /* Watch / final collage */
+    .watch-slide { grid-template-columns:48% 52%;align-items:center;background:#171716;color:white; }
+    .watch-slide .eyebrow { color:#d44280; }
+    .watch-slide .headline { font-size:clamp(42px,3.9vw,58px); }
+    .watch-slide .headline { color:white; }
+    .watch-slide .subhead { color:#aaa9a2; }
+    .watch-copy { padding-left:4vw; }
+    .watch-visual { height:100%;position:relative;display:grid;place-items:center;overflow:hidden; }
+    .watch-glow { position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#8e315f 0,#54223f 45%,transparent 68%);right:-80px; }
+    .watch-window {
+      position:relative;z-index:3;width:min(520px,42vw);height:410px;border-radius:24px;
+      background:#252521;border:1px solid rgba(255,255,255,.09);
+      box-shadow:0 40px 100px rgba(0,0,0,.45);
+      transform:rotate(2deg);padding:18px;
+    }
+    .video-frame { height:270px;border-radius:14px;background:linear-gradient(145deg,#274b66,#182e42);position:relative;overflow:hidden; }
+    .video-frame:before { content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#ee8c74;right:-70px;bottom:-120px;opacity:.8; }
+    .video-frame:after { content:"▶";position:absolute;left:calc(50% - 24px);top:calc(50% - 24px);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);color:#252521;display:grid;place-items:center;padding-left:3px;font-size:15px; }
+    .watch-controls { display:flex;align-items:center;gap:12px;padding-top:16px;font-size:10px;color:#bbb; }
+    .watch-controls .track { flex:1;height:4px;background:#555;border-radius:4px;overflow:hidden; }
+    .watch-controls .track i { display:block;width:58%;height:100%;background:var(--pink); }
+    .voice-pill { position:absolute;z-index:5;right:-20px;bottom:-25px;width:170px;padding:12px;border-radius:16px;background:white;color:var(--ink);box-shadow:var(--shadow); }
+    .voice-pill strong { font-size:10px; }
+    .voice-pill div { display:flex;margin-top:9px; }
+    .voice-pill .avatar { width:28px;height:28px;margin-left:-5px;font-size:9px; }
+    .watch-stats { display:flex;gap:14px;margin-top:36px; }
+    .watch-stat { min-width:110px;border-left:1px solid rgba(255,255,255,.12);padding-left:14px; }
+    .watch-stat strong { display:block;color:white;font-size:18px;margin-bottom:4px; }
+    .watch-stat span { color:#aaa9a2;font-size:11px; }
+
+    /* End slide */
+    .end-slide { place-items:center;text-align:center;background:#f7f6f1; }
+    .end-card { max-width:760px; }
+    .end-logo { width:86px;height:86px;margin:0 auto 28px;border-radius:26px;background:var(--purple);display:grid;place-items:center;color:white;box-shadow:0 20px 50px rgba(108,99,255,.22); }
+    .end-logo:before { content:"";width:38px;height:38px;border:10px solid white;border-radius:50%;border-top-color:transparent;transform:rotate(-35deg); }
+    .end-slide .headline { font-size:clamp(48px,6vw,92px);margin-bottom:18px; }
+    .stack { display:flex;justify-content:center;gap:8px;margin-top:34px;flex-wrap:wrap; }
+    .stack span { border:1px solid var(--line);background:white;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:700;color:var(--muted); }
+
+    /* controls */
+    .controls {
+      position: fixed; z-index: 100;
+      left: 50%; bottom: 18px; transform: translateX(-50%);
+      height: 38px; display: flex; align-items: center; gap: 5px;
+      padding: 5px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      background: rgba(30,30,27,.88);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.16);
+      color: white;
+    }
+    .controls button {
+      width: 28px;height:28px;border:0;border-radius:50%;
+      background:transparent;color:white;cursor:pointer;
+      display:grid;place-items:center;font-size:13px;
+    }
+    .controls button:hover { background:rgba(255,255,255,.12); }
+    .counter { min-width:50px;text-align:center;font-size:10px;font-weight:700;color:#c9c8c1; }
+    .progress-bar {
+      position: fixed; z-index:101;left:0;bottom:0;width:100%;height:3px;
+      background:rgba(255,255,255,.12);
+    }
+    .progress-bar i { display:block;height:100%;background:var(--purple);transition:width .35s ease; }
+    .slide-number {
+      position:absolute;right:25px;top:22px;font-size:10px;font-weight:800;
+      color:rgba(44,44,42,.35);letter-spacing:.1em;
+    }
+    .watch-slide .slide-number { color:rgba(255,255,255,.35); }
+
+    @media (max-aspect-ratio: 4/3) {
+      .slide-inner { padding:34px 42px 52px; }
+      .feature { grid-template-columns:44% 56%; }
+      .feature-phone { width:290px;height:530px; }
+      .phone { width:260px;height:550px; }
+    }
+  
+:root{--purple:#2B59E0;--ink:#10172A;--muted:#5b657c;--paper:#f4f6fb}
+.orb{background:radial-gradient(circle at 35% 30%,#8AA6FF,#2B59E0 55%,#1d3f9f)}
+.visual-purple{background:#E8EEFD}.visual-green{background:#E1F5EC}.visual-orange{background:#FFF2D9}.visual-blue{background:#EDECFD}
+.dev{position:relative;z-index:3;overflow:hidden;background:#171715;box-shadow:0 38px 80px rgba(20,50,38,.32)}
+.dev iframe{border:0;position:absolute;transform-origin:0 0;background:#F5F3EF}
+.web{width:min(92%,880px);aspect-ratio:1280/830;border-radius:14px;transform:rotate(1deg)}
+.web:before{content:"\25CF \25CF \25CF";position:absolute;left:14px;top:5px;color:#777;font-size:9px;letter-spacing:3px}
+.mob{height:min(610px,calc(100vh - 140px));aspect-ratio:390/800;border:8px solid #171715;border-radius:38px;transform:rotate(-2deg)}
+.icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.feature-visual .floating-card{left:12px;bottom:12px;padding:12px 16px;font-size:12px}
+@media(max-width:800px){body{overflow:auto;background:var(--paper)}.deck{height:auto;min-height:100vh}.slide{position:relative;height:auto;min-height:100vh}
+.slide .slide-inner{grid-template-columns:1fr;padding:40px 20px 80px;gap:24px;height:auto}.slide-inner.end-slide{min-height:100vh}
+.cover-copy,.watch-copy,.feature-copy{padding:0}.headline,.feature-copy .headline{font-size:42px}.cover-meta{flex-wrap:wrap}
+.orb{display:none}.cover-art,.feature-visual,.watch-visual{height:auto;min-height:0;padding:20px 0}.mob{height:620px}.web{width:100%}.progress-bar{position:fixed}}
+@media(prefers-reduced-motion:reduce){.slide.active{animation:none}}
+</style></head><body><main class="deck"><section class="slide active"><div class="slide-inner cover"><div class="cover-copy"><div class="brand"><span class="brand-mark"></span> unseencampus</div><h1 class="headline">Say what you<br>can’t say<br>anywhere else.</h1><p class="subhead">A verified, anonymous campus app for students.</p><div class="cover-meta"><div><strong>Stay private</strong><span>Personal details blocked</span></div><div><strong>You decide</strong><span>How long posts stay</span></div><div><strong>Both say yes</strong><span>Before names show</span></div></div></div><div class="cover-art"><div class="orb"></div><div class="dev mob" data-screen="feed" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">02 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#2B59E0"><span class="eyebrow-dot"></span>Join</div><h2 class="headline">Students<br>only.</h2><p class="subhead">Confirm you are a student with your university email, once.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#E8EEFD;color:#2B59E0"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>University email check</div><div class="feature-item"><span class="icon" style="background:#E8EEFD;color:#2B59E0"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Non-campus emails blocked</div><div class="feature-item"><span class="icon" style="background:#E8EEFD;color:#2B59E0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Demo address for testing</div></div></div><div class="feature-visual visual-purple"><div class="dev mob" data-screen="onb" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">03 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#0B8A63"><span class="eyebrow-dot"></span>Verify</div><h2 class="headline">One code,<br>and you’re in.</h2><p class="subhead">A four-digit code confirms the address.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#E1F5EC;color:#0B8A63"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Code sent to campus email</div><div class="feature-item"><span class="icon" style="background:#E1F5EC;color:#0B8A63"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Clear error if wrong</div><div class="feature-item"><span class="icon" style="background:#E1F5EC;color:#0B8A63"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Three visible steps</div></div></div><div class="feature-visual visual-green"><div class="dev mob" data-screen="code" data-dark="0"></div><div class="floating-card"><strong style="color:#0B8A63">Demo code 4829</strong></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">04 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#8A5200"><span class="eyebrow-dot"></span>Identity</div><h2 class="headline">Pick your<br>own name.</h2><p class="subhead">Choose a nickname or shuffle one, then add a few words.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#FFF2D9;color:#8A5200"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Editable nickname</div><div class="feature-item"><span class="icon" style="background:#FFF2D9;color:#8A5200"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Shuffle</div><div class="feature-item"><span class="icon" style="background:#FFF2D9;color:#8A5200"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Ready-made thoughts</div></div></div><div class="feature-visual visual-orange"><div class="dev mob" data-screen="nick" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">05 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#4036C4"><span class="eyebrow-dot"></span>Feed</div><h2 class="headline">Honest posts,<br>by topic.</h2><p class="subhead">Read whispers and filter them by what is on your mind.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#EDECFD;color:#4036C4"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Topic filters</div><div class="feature-item"><span class="icon" style="background:#EDECFD;color:#4036C4"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Reactions</div><div class="feature-item"><span class="icon" style="background:#EDECFD;color:#4036C4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Report a post</div></div></div><div class="feature-visual visual-blue"><div class="dev mob" data-screen="feed" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">06 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#2B59E0"><span class="eyebrow-dot"></span>New whisper</div><h2 class="headline">You choose how<br>long it stays.</h2><p class="subhead">Posts last 24 hours unless you pick something else.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#E8EEFD;color:#2B59E0"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>1 hour to 7 days</div><div class="feature-item"><span class="icon" style="background:#E8EEFD;color:#2B59E0"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>280 characters</div><div class="feature-item"><span class="icon" style="background:#E8EEFD;color:#2B59E0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Private replies on or off</div></div></div><div class="feature-visual visual-purple"><div class="dev mob" data-screen="compose" data-dark="0"></div><div class="floating-card"><strong style="color:#2B59E0">Disappears after 24 hours</strong></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">07 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#0B8A63"><span class="eyebrow-dot"></span>Safety</div><h2 class="headline">Checked before<br>it’s posted.</h2><p class="subhead">The draft is checked as you type.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#E1F5EC;color:#0B8A63"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Phone numbers blocked</div><div class="feature-item"><span class="icon" style="background:#E1F5EC;color:#0B8A63"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Bullying stopped</div><div class="feature-item"><span class="icon" style="background:#E1F5EC;color:#0B8A63"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Private support offered in a crisis</div></div></div><div class="feature-visual visual-green"><div class="dev mob" data-screen="safety" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">08 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#8A5200"><span class="eyebrow-dot"></span>Start a chat</div><h2 class="headline">A gentle<br>first message.</h2><p class="subhead">Reply privately with a starter or your own words.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#FFF2D9;color:#8A5200"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Conversation starters</div><div class="feature-item"><span class="icon" style="background:#FFF2D9;color:#8A5200"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Write your own</div><div class="feature-item"><span class="icon" style="background:#FFF2D9;color:#8A5200"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>No names needed</div></div></div><div class="feature-visual visual-orange"><div class="dev mob" data-screen="ice" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">09 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#4036C4"><span class="eyebrow-dot"></span>Safe chats</div><h2 class="headline">Private,<br>until you agree.</h2><p class="subhead">Names stay hidden until both people say yes.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#EDECFD;color:#4036C4"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Chat list</div><div class="feature-item"><span class="icon" style="background:#EDECFD;color:#4036C4"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Your thoughts editor</div><div class="feature-item"><span class="icon" style="background:#EDECFD;color:#4036C4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Unread marker</div></div></div><div class="feature-visual visual-blue"><div class="dev mob" data-screen="chats" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">10 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#2B59E0"><span class="eyebrow-dot"></span>Conversation</div><h2 class="headline">Both say yes<br>before names.</h2><p class="subhead">Either person can ask to share names from inside the chat.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#E8EEFD;color:#2B59E0"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Ask to share names</div><div class="feature-item"><span class="icon" style="background:#E8EEFD;color:#2B59E0"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Messages checked</div><div class="feature-item"><span class="icon" style="background:#E8EEFD;color:#2B59E0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Peer’s thought shown</div></div></div><div class="feature-visual visual-purple"><div class="dev mob" data-screen="chat" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">11 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#0B8A63"><span class="eyebrow-dot"></span>Profile</div><h2 class="headline">A few words<br>above your circle.</h2><p class="subhead">Only people you chat with can see it.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#E1F5EC;color:#0B8A63"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Change it any time</div><div class="feature-item"><span class="icon" style="background:#E1F5EC;color:#0B8A63"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>Live preview</div><div class="feature-item"><span class="icon" style="background:#E1F5EC;color:#0B8A63"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Ready-made options</div></div></div><div class="feature-visual visual-green"><div class="dev mob" data-screen="thought" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner feature"><span class="slide-number">12 / 14</span><div class="feature-copy"><div class="eyebrow" style="color:#8A5200"><span class="eyebrow-dot"></span>Trust</div><h2 class="headline">Privacy in<br>plain words.</h2><p class="subhead">One sheet explains how students are protected.</p><div class="feature-list"><div class="feature-item"><span class="icon" style="background:#FFF2D9;color:#8A5200"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>Simple English</div><div class="feature-item"><span class="icon" style="background:#FFF2D9;color:#8A5200"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/></svg></span>No technical terms</div><div class="feature-item"><span class="icon" style="background:#FFF2D9;color:#8A5200"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Always one tap away</div></div></div><div class="feature-visual visual-orange"><div class="dev mob" data-screen="about" data-dark="0"></div></div></div></section><section class="slide"><div class="slide-inner watch-slide"><span class="slide-number">13 / 14</span><div class="watch-copy"><div class="eyebrow"><span class="eyebrow-dot"></span>Dark mode</div><h2 class="headline">For the<br>late nights.</h2><p class="subhead">UnseenCampus has a full dark theme.</p></div><div class="watch-visual"><div class="dev mob" data-screen="feed" data-dark="1"></div></div></div></section><section class="slide"><div class="slide-inner end-slide"><span class="slide-number">14 / 14</span><div class="end-card"><div class="end-logo"></div><h2 class="headline">Be heard,<br>stay unseen.</h2><p class="subhead" style="margin:0 auto">An app for honest campus conversation.</p><div class="stack"><span>Verification</span><span>Feed</span><span>Whispers</span><span>Safety checks</span><span>Safe chats</span><span>Thoughts</span><span>Dark mode</span></div></div></div></section></main><div class="controls" aria-label="Presentation controls">
+    <button id="prev" title="Previous slide">‹</button>
+    <div class="counter"><span id="current">1</span> / <span id="total">14</span></div>
+    <button id="next" title="Next slide">›</button>
+    <button id="play" title="Auto play">▶</button>
+  </div>
+  <div class="progress-bar"><i id="progress"></i></div><script>
+const APP="<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>UnseenCampus<\/title>\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">\n<style>\n:root{--bg:#EEF1F7;--surface:#fff;--sunk:#EFF2F8;--ink:#10172A;--ink2:#444F65;--ink3:#667086;--line:#E0E5EE;--brand:#2B59E0;--on-brand:#fff;--brand-soft:#E8EEFD;--mint:#0B8A63;--mint-soft:#E1F5EC;--warn:#8A5200;--warn-soft:#FFF2D9;--bad:#B0203A;--bad-soft:#FDE8EC;--care:#4036C4;--care-soft:#EDECFD;--shadow:0 1px 2px rgba(16,23,42,.05),0 8px 24px -12px rgba(16,23,42,.14);--serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}\n@media(prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){--bg:#070A15;--surface:#141A2D;--sunk:#1C2440;--ink:#EDF0F8;--ink2:#B6BFD3;--ink3:#8E99B3;--line:#27304D;--brand:#8AA6FF;--on-brand:#0A1022;--brand-soft:#1D2851;--mint:#46D9A8;--mint-soft:#11352B;--warn:#F2B957;--warn-soft:#3A2B10;--bad:#FF8CA0;--bad-soft:#3B1520;--care:#A9A4FF;--care-soft:#242255;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);color-scheme:dark}}\n:root[data-theme=\"dark\"]{--bg:#070A15;--surface:#141A2D;--sunk:#1C2440;--ink:#EDF0F8;--ink2:#B6BFD3;--ink3:#8E99B3;--line:#27304D;--brand:#8AA6FF;--on-brand:#0A1022;--brand-soft:#1D2851;--mint:#46D9A8;--mint-soft:#11352B;--warn:#F2B957;--warn-soft:#3A2B10;--bad:#FF8CA0;--bad-soft:#3B1520;--care:#A9A4FF;--care-soft:#242255;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);color-scheme:dark}\n*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n[hidden]{display:none!important}\nhtml{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}\nbody{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans);display:grid;place-items:center;-webkit-font-smoothing:antialiased}\nbutton,input,select,textarea{font:inherit;color:inherit}\nbutton{cursor:pointer;border:0;background:none}\n:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:10px}\n.shell{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}\n@media(min-width:520px){.shell{width:410px;height:min(840px,calc(100dvh - 32px));border-radius:32px;box-shadow:0 30px 70px -20px rgba(7,10,21,.35),0 0 0 1px var(--line)}}\n.scroll{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}.scroll::-webkit-scrollbar{display:none}\n/* controls */\n.btn{min-height:48px;padding:0 20px;border-radius:14px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .15s,opacity .15s}\n.btn:active{transform:scale(.98)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}\n.btn-p{background:var(--brand);color:var(--on-brand);width:100%}\n.btn-s{background:var(--sunk);color:var(--ink)}\n.btn-link{min-height:44px;padding:0 8px;color:var(--brand);font-weight:600;font-size:14px}\n.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);background:var(--sunk)}\n.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}\n.field{width:100%;min-height:48px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-size:16px}\n.field:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}\ntextarea.field{padding:12px 14px;line-height:1.55;resize:none}\nlabel,.lbl{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}\n.hint{font-size:13px;color:var(--ink3);margin:6px 0 0}.err{font-size:13px;font-weight:500;color:var(--bad);margin:6px 0 0}\n.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}\n.pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--brand-soft);color:var(--brand)}\n.pill.mint{background:var(--mint-soft);color:var(--mint)}\n/* header */\n.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}\n.logo{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#2B59E0,#0FB488)}\n.brand{font-weight:700;font-size:16px;letter-spacing:-.01em;line-height:1.2}.who{font-size:13px;color:var(--ink3);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.panel{margin:0 16px;padding:12px 14px;border-radius:16px;background:var(--sunk);font-size:13px;display:grid;gap:6px}\n.panel div{display:flex;justify-content:space-between;gap:12px}.panel span:first-child{color:var(--ink3)}.panel span:last-child{font-weight:600;text-align:right;overflow-wrap:anywhere}\n/* onboarding */\n.onb{padding:24px 20px 20px;display:flex;flex-direction:column;gap:20px;min-height:100%}\nh1{font:600 30px/1.15 var(--serif);letter-spacing:-.02em;margin:12px 0 10px}\n.lede{color:var(--ink2);margin:0}\n.steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--brand)}\n.proof{font:500 12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--sunk);border-radius:14px;padding:12px;display:grid;gap:8px;overflow-wrap:anywhere}\n.proof b{display:block;font:600 12px var(--sans);color:var(--ink3)}\n.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto}\n.trio div{text-align:center;padding:10px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--ink3)}.trio strong{display:block;font-size:13px;color:var(--ink)}\n/* feed */\n.filters{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--line)}\n.chip{flex:none;min-height:40px;padding:0 14px;border-radius:99px;background:var(--sunk);color:var(--ink2);font-size:14px;font-weight:600}\n.chip[aria-pressed=\"true\"]{background:var(--ink);color:var(--surface)}\n.list{padding:16px;display:grid;gap:12px;align-content:start}\n.post{animation:in .3s ease-out both}\n@keyframes in{from{opacity:0;transform:translateY(6px)}}\n.meta{display:flex;align-items:center;gap:10px;margin-bottom:12px}\n.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--brand-soft);color:var(--brand);flex:none}\n.meta b{font-size:14px;display:block;line-height:1.25}.meta small{font-size:12px;color:var(--ink3)}\n.pf{position:relative;flex:none;width:44px;height:44px;margin-top:34px}.pf .av{width:44px;height:44px;font-size:16px}\n.tb{position:absolute;bottom:calc(100% + 8px);left:0;width:max-content;max-width:160px;padding:6px 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);font:italic 400 13px/1.3 var(--serif);color:var(--ink)}\n.tb::after{content:\"\";position:absolute;bottom:-6px;left:16px;width:10px;height:10px;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}\n.tb span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.pf.big{width:64px;height:64px;margin:44px auto 0}.pf.big .av{width:64px;height:64px;font-size:24px}.pf.big .tb{left:50%;transform:translateX(-50%);max-width:230px;text-align:center}.pf.big .tb::after{left:calc(50% - 5px)}\n.quote{font:400 18px/1.55 var(--serif);margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}\n.tag{margin-left:auto;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;background:var(--brand-soft);color:var(--brand)}\n.tag.heart{background:var(--bad-soft);color:var(--bad)}.tag.vent{background:var(--care-soft);color:var(--care)}.tag.acad{background:var(--warn-soft);color:var(--warn)}\n.acts{display:flex;align-items:center;gap:6px;padding-top:10px;border-top:1px solid var(--line)}\n.act{min-height:44px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:600;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}\n.act:hover{background:var(--sunk)}.act[aria-pressed=\"true\"]{background:var(--brand-soft);color:var(--brand)}\n.act.reply{color:var(--brand)}.sp{margin-left:auto}\n.empty{text-align:center;padding:40px 20px}.empty b{display:block;font-size:16px;margin-bottom:4px}.empty p{margin:0;color:var(--ink3);font-size:14px}\n/* nav */\nnav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 16px;background:var(--surface);border-top:1px solid var(--line)}\n.tab{min-height:56px;border-radius:14px;color:var(--ink3);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}\n.tab[aria-current=\"page\"]{color:var(--brand)}\n.dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--mint);border:2px solid var(--surface)}\n.fab{width:56px;height:56px;border-radius:18px;background:linear-gradient(140deg,#2B59E0,#0FB488);color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px -8px rgba(43,89,224,.6);margin-top:-22px;transition:transform .12s}.fab:active{transform:scale(.94)}\n/* chat */\n.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}\n.row p{margin:0;font-size:14px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row>div:nth-child(2){min-width:0;flex:1}\n.bub{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}\n.bub.me{background:var(--brand);color:var(--on-brand);border-bottom-right-radius:6px}.bub.peer{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px}\n.bar{padding:12px 16px;background:var(--brand-soft);border-bottom:1px solid var(--line);font-size:14px;display:grid;gap:10px}\n/* sheets */\n.scrim{position:absolute;inset:0;z-index:40;background:rgba(7,10,21,.55);display:flex;align-items:flex-end;animation:fade .2s both}\n@keyframes fade{from{opacity:0}}\n.sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--surface);border-radius:28px 28px 0 0;padding:8px 20px 20px;animation:up .28s cubic-bezier(.16,1,.3,1) both}\n@keyframes up{from{transform:translateY(40px);opacity:.6}}\n.grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 12px}\n.sheet h2{font:600 22px/1.2 var(--serif);margin:0}.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}.sh p{margin:4px 0 0;font-size:13px;color:var(--ink3)}\n.alert{border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}.alert b{display:block;margin-bottom:2px}\n.alert.doxx{background:var(--warn-soft);color:var(--warn)}.alert.toxic{background:var(--bad-soft);color:var(--bad)}.alert.crisis{background:var(--care-soft);color:var(--care)}\n.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--sunk);margin-bottom:16px;cursor:pointer}.toggle input{width:22px;height:22px;accent-color:var(--brand)}\ndetails{margin-bottom:14px;font-size:14px}summary{min-height:44px;display:flex;align-items:center;color:var(--ink3);font-weight:600;cursor:pointer}\n.demo{display:flex;flex-wrap:wrap;gap:8px}\n.starter{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--sunk);font-size:14px;margin-bottom:8px}.starter:hover{background:var(--brand-soft)}\n#toasts{position:absolute;top:70px;left:12px;right:12px;z-index:60;display:grid;gap:8px;pointer-events:none}\n.toast{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--ink);color:var(--surface);font-size:14px;font-weight:500;box-shadow:var(--shadow);animation:in .25s both}\n.toast button{color:var(--surface);font-weight:700;text-decoration:underline;min-height:32px}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}\n<\/style>\n<\/head>\n<body>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"i-shield\" viewBox=\"0 0 24 24\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/><path d=\"m9 12 2 2 4-4\"/><\/symbol>\n<symbol id=\"i-plus\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/><\/symbol>\n<symbol id=\"i-x\" viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6 6 18\"/><\/symbol>\n<symbol id=\"i-back\" viewBox=\"0 0 24 24\"><path d=\"m15 19-7-7 7-7\"/><\/symbol>\n<symbol id=\"i-feed\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 9h8M8 13h8M8 17h4\"/><\/symbol>\n<symbol id=\"i-chat\" viewBox=\"0 0 24 24\"><path d=\"M21 12a8 8 0 0 1-11.7 7.1L3 20.5l1.4-4.9A8 8 0 1 1 21 12z\"/><\/symbol>\n<symbol id=\"i-send\" viewBox=\"0 0 24 24\"><path d=\"m5 12 14-7-5 14-2-6z\"/><\/symbol>\n<symbol id=\"i-flag\" viewBox=\"0 0 24 24\"><path d=\"M5 21V4m0 0h11l-2 4 2 4H5\"/><\/symbol>\n<symbol id=\"i-reply\" viewBox=\"0 0 24 24\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 6 6v3\"/><\/symbol>\n<symbol id=\"i-eye\" viewBox=\"0 0 24 24\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><\/symbol>\n<\/defs><\/svg>\n\n<div class=\"shell\" id=\"shell\">\n  <header class=\"top\">\n    <div style=\"display:flex;align-items:center;gap:10px;min-width:0\">\n      <div class=\"logo\"><svg class=\"ico\"><use href=\"#i-shield\"/><\/svg><\/div>\n      <div style=\"min-width:0\"><div class=\"brand\">UnseenCampus<\/div><div class=\"who\" id=\"who\">Not verified yet<\/div><\/div>\n    <\/div>\n    <div style=\"display:flex;gap:8px\">\n      \n      <button class=\"icon-btn\" data-open=\"m-about\" aria-label=\"How your privacy is protected\"><svg class=\"ico\"><use href=\"#i-shield\"/><\/svg><\/button>\n    <\/div>\n  <\/header>\n  <div id=\"toasts\" role=\"status\" aria-live=\"polite\"><\/div>\n\n  <!-- ONBOARDING -->\n  <main class=\"scroll\" id=\"onb\" style=\"flex:1\">\n   <div class=\"onb\">\n    <div>\n      <span class=\"pill\"><svg class=\"ico\" style=\"width:16px;height:16px\"><use href=\"#i-shield\"/><\/svg>Students only<\/span>\n      <h1>Say what you can\u2019t say anywhere else.<\/h1>\n      <p class=\"lede\">Confirm you\u2019re a student with your university email, once. We then delete it, so nothing you post can ever be traced back to you.<\/p>\n    <\/div>\n    <div class=\"steps\" aria-hidden=\"true\"><i class=\"on\" id=\"s1\"><\/i><i id=\"s2\"><\/i><i id=\"s3\"><\/i><\/div>\n\n    <section class=\"card\" id=\"st1\">\n      <label for=\"email\">University email<\/label>\n      <input class=\"field\" id=\"email\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"you@university.edu\" aria-describedby=\"email-err\">\n      <p class=\"err\" id=\"email-err\" hidden><\/p>\n      <p class=\"hint\">Use the email your university gave you.<button class=\"btn-link\" type=\"button\" id=\"demo-mail\" style=\"min-height:32px\">Use a demo address<\/button><\/p>\n      <button class=\"btn btn-p\" id=\"send-code\" style=\"margin-top:14px\">Send code<\/button>\n    <\/section>\n\n    <section class=\"card\" id=\"st2\" hidden>\n      <label for=\"otp\">Verification code<\/label>\n      <p class=\"hint\" style=\"margin:-2px 0 10px\">Sent to <b id=\"sent-to\" style=\"color:var(--ink)\"><\/b>. Demo code: <b style=\"color:var(--ink)\">4829<\/b><\/p>\n      <input class=\"field\" id=\"otp\" inputmode=\"numeric\" maxlength=\"4\" autocomplete=\"one-time-code\" placeholder=\"\u2022\u2022\u2022\u2022\" style=\"text-align:center;letter-spacing:.5em;font-size:22px;font-weight:700\" aria-describedby=\"otp-err\">\n      <p class=\"err\" id=\"otp-err\" hidden><\/p>\n      <button class=\"btn btn-p\" id=\"confirm\" style=\"margin-top:14px\">Confirm code<\/button>\n    <\/section>\n\n    <section class=\"card\" id=\"st3\" hidden>\n      <span class=\"pill mint\">Verified<\/span>\n      <p style=\"margin:10px 0 12px;font-size:14px;color:var(--ink2)\">You\u2019re verified. Your email has been deleted, so nobody can link your posts to you.<\/p>\n      <div style=\"display:grid;gap:4px\">\n        \n        \n        <label for=\"nick\">Your nickname<\/label><div style=\"display:flex;gap:8px\"><input class=\"field\" id=\"nick\" maxlength=\"24\" autocomplete=\"off\" aria-describedby=\"nick-err\" style=\"font:600 18px var(--serif)\"><button class=\"btn btn-s\" type=\"button\" id=\"shuffle\" style=\"padding:0 16px\">Shuffle<\/button><\/div><p class=\"err\" id=\"nick-err\" hidden><\/p><p class=\"hint\" style=\"font-family:var(--sans)\">Choose any name you like, or shuffle for a new one. It can\u2019t be linked to you.<\/p><label for=\"word\" style=\"margin-top:12px\">Your thoughts in a few words<\/label><input class=\"field\" id=\"word\" maxlength=\"60\" autocomplete=\"off\" placeholder=\"Type your own or pick one\" aria-describedby=\"word-err\"><p class=\"hint\" style=\"font-family:var(--sans);margin:4px 0 0\">Only people you chat with will see this, above your circle. You can change it any time.<\/p><div id=\"words\" style=\"display:flex;flex-wrap:wrap;gap:8px;margin-top:8px\"><\/div><p class=\"err\" id=\"word-err\" hidden><\/p>\n      <\/div>\n      <button class=\"btn btn-p\" id=\"enter\" style=\"margin-top:14px\">Open the feed<\/button>\n    <\/section>\n\n    <div class=\"trio\">\n      <div><strong>Stay private<\/strong>Personal details blocked<\/div>\n      <div><strong>You decide<\/strong>How long posts stay<\/div>\n      <div><strong>Both say yes<\/strong>Before names show<\/div>\n    <\/div>\n    <button class=\"btn-link\" id=\"skip\" style=\"align-self:center\">Skip verification (demo)<\/button>\n   <\/div>\n  <\/main>\n\n  <!-- APP -->\n  <div id=\"app\" hidden style=\"flex:1;min-height:0;display:flex;flex-direction:column\">\n    <section id=\"tab-feed\" style=\"flex:1;min-height:0;display:flex;flex-direction:column\">\n      <div class=\"filters\" id=\"filters\" role=\"group\" aria-label=\"Filter by topic\"><\/div>\n      <div class=\"list scroll\" id=\"feed\" style=\"flex:1\"><\/div>\n    <\/section>\n    <section id=\"tab-chats\" hidden style=\"flex:1;min-height:0;display:flex;flex-direction:column\">\n      <div id=\"chat-list\" style=\"flex:1;min-height:0;display:flex;flex-direction:column\">\n        <div style=\"padding:14px 16px;background:var(--surface);border-bottom:1px solid var(--line)\"><b style=\"font-size:17px\">Safe chats<\/b><p class=\"hint\" style=\"margin:2px 0 0\">Names stay hidden until both of you agree to share them.<\/p><\/div>\n        <button class=\"row\" id=\"me-pf\" style=\"margin:0 16px;width:calc(100% - 32px)\"><div class=\"pf\" id=\"me-pf-av\"><\/div><div><b style=\"font-size:15px\">Your thoughts<\/b><p>Tap to change what people see in chat<\/p><\/div><span class=\"btn-link\" style=\"padding:0\">Edit<\/span><\/button>\n        <div class=\"list scroll\" id=\"threads\" style=\"flex:1\"><\/div>\n      <\/div>\n      <div id=\"chat-detail\" hidden style=\"flex:1;min-height:0;display:flex;flex-direction:column\">\n        <div class=\"top\" style=\"padding:8px 12px\"><button class=\"btn-link\" id=\"back\" style=\"display:flex;align-items:center;gap:4px\"><svg class=\"ico\"><use href=\"#i-back\"/><\/svg>Chats<\/button><div style=\"text-align:center\"><b id=\"peer\" style=\"font-size:15px\"><\/b><div class=\"hint\" id=\"peer-st\" style=\"margin:0\"><\/div><\/div><span style=\"width:70px\"><\/span><\/div>\n        <div class=\"bar\" id=\"reveal\"><\/div>\n        <div class=\"scroll\" id=\"msgs\" style=\"flex:1;padding:16px;display:flex;flex-direction:column;gap:10px\"><\/div>\n        <div style=\"padding:10px 12px;background:var(--surface);border-top:1px solid var(--line)\">\n          <p class=\"err\" id=\"chat-err\" hidden style=\"margin:0 0 8px\"><\/p>\n          <form id=\"chat-form\" style=\"display:flex;gap:8px\"><input class=\"field\" id=\"chat-in\" placeholder=\"Write a kind message\" aria-label=\"Message\" autocomplete=\"off\"><button class=\"icon-btn\" style=\"background:var(--brand);color:var(--on-brand)\" aria-label=\"Send message\"><svg class=\"ico\"><use href=\"#i-send\"/><\/svg><\/button><\/form>\n        <\/div>\n      <\/div>\n    <\/section>\n    <nav id=\"nav\" aria-label=\"Main\">\n      <button class=\"tab\" id=\"n-feed\" aria-current=\"page\"><svg class=\"ico\"><use href=\"#i-feed\"/><\/svg>Feed<\/button>\n      <button class=\"fab\" id=\"n-new\" aria-label=\"Write a whisper\"><svg class=\"ico\" style=\"width:26px;height:26px;stroke-width:2.6\"><use href=\"#i-plus\"/><\/svg><\/button>\n      <button class=\"tab\" id=\"n-chats\"><svg class=\"ico\"><use href=\"#i-chat\"/><\/svg>Chats<i class=\"dot\" id=\"unread\"><\/i><\/button>\n    <\/nav>\n  <\/div>\n\n  <!-- COMPOSE -->\n  <div class=\"scrim\" id=\"m-compose\" hidden><div class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"c-title\">\n    <div class=\"grab\"><\/div>\n    <div class=\"sh\"><div><h2 id=\"c-title\">New whisper<\/h2><p>Posting as <b id=\"c-alias\" style=\"color:var(--brand)\"><\/b>.<\/p><\/div><button class=\"icon-btn\" data-close aria-label=\"Close\"><svg class=\"ico\"><use href=\"#i-x\"/><\/svg><\/button><\/div>\n    <label for=\"c-chan\">Topic<\/label>\n    <select class=\"field\" id=\"c-chan\" style=\"margin-bottom:14px\"><option value=\"Deep Vents\">Deep vents<\/option><option value=\"Campus Crushes / Looking\">Crushes and connections<\/option><option value=\"Academic Stress\">Academic stress<\/option><option value=\"Campus Life\">Campus life<\/option><\/select>\n    <label for=\"c-exp\">Disappears after<\/label>\n    <select class=\"field\" id=\"c-exp\" style=\"margin-bottom:14px\"><option value=\"1h\">1 hour<\/option><option value=\"6h\">6 hours<\/option><option value=\"24h\" selected>24 hours<\/option><option value=\"3d\">3 days<\/option><option value=\"7d\">7 days<\/option><\/select>\n    <label for=\"c-text\">Your whisper<\/label>\n    <textarea class=\"field\" id=\"c-text\" rows=\"4\" placeholder=\"No names, room numbers or phone numbers.\" aria-describedby=\"c-count\"><\/textarea>\n    <div style=\"display:flex;justify-content:space-between;margin:6px 0 14px\"><span class=\"hint\" id=\"c-state\" style=\"margin:0\">Checked for safety as you type.<\/span><span class=\"hint\" id=\"c-count\" style=\"margin:0\">0 / 280<\/span><\/div>\n    <div id=\"c-alert\" hidden role=\"status\" aria-live=\"polite\" class=\"alert\"><\/div>\n    <details><summary>Try the safety checks (demo)<\/summary><div class=\"demo\">\n      <button class=\"btn btn-s\" style=\"min-height:40px;font-size:13px\" data-preset=\"clean\">Safe post<\/button><button class=\"btn btn-s\" style=\"min-height:40px;font-size:13px\" data-preset=\"doxx\">Personal info<\/button><button class=\"btn btn-s\" style=\"min-height:40px;font-size:13px\" data-preset=\"toxic\">Bullying<\/button><button class=\"btn btn-s\" style=\"min-height:40px;font-size:13px\" data-preset=\"crisis\">Crisis<\/button><\/div><\/details>\n    <label class=\"toggle\"><span><b style=\"font-size:15px;display:block\">Allow private replies<\/b><span class=\"hint\" style=\"margin:0\">Readers can start an anonymous chat<\/span><\/span><input type=\"checkbox\" id=\"c-replies\" checked><\/label>\n    <button class=\"btn btn-p\" id=\"publish\" disabled>Post anonymously<\/button>\n  <\/div><\/div>\n\n  <!-- ICEBREAKER -->\n  <div class=\"scrim\" id=\"m-ice\" hidden><div class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"i-title\">\n    <div class=\"grab\"><\/div>\n    <div class=\"sh\"><div><h2 id=\"i-title\">Start a chat<\/h2><p>Replying to <b id=\"i-alias\" style=\"color:var(--ink)\"><\/b><\/p><\/div><button class=\"icon-btn\" data-close aria-label=\"Close\"><svg class=\"ico\"><use href=\"#i-x\"/><\/svg><\/button><\/div>\n    <p class=\"quote\" id=\"i-quote\" style=\"font-size:15px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden\"><\/p>\n    <span class=\"lbl\">Pick a starter<\/span>\n    <button class=\"starter\" data-s=\"I relate to what you shared. Would you like to talk, anonymously?\">I relate to what you shared. Would you like to talk, anonymously?<\/button>\n    <button class=\"starter\" data-s=\"No pressure at all. I just wanted to say you\u2019re not alone in this.\">No pressure at all. I just wanted to say you\u2019re not alone in this.<\/button>\n    <label for=\"i-text\" style=\"margin-top:6px\">Or write your own<\/label>\n    <textarea class=\"field\" id=\"i-text\" rows=\"3\" placeholder=\"Keep it kind and personal-info free\" aria-describedby=\"i-err\"><\/textarea>\n    <p class=\"err\" id=\"i-err\" hidden><\/p>\n    <button class=\"btn btn-p\" id=\"i-send-btn\" style=\"margin-top:14px\">Send message<\/button>\n  <\/div><\/div>\n\n  <!-- THOUGHT -->\n  <div class=\"scrim\" id=\"m-thought\" hidden><div class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"t-title\">\n    <div class=\"grab\"><\/div>\n    <div class=\"sh\"><div><h2 id=\"t-title\">Your thoughts<\/h2><p>Shown above your circle, only to people you chat with. Change it any time.<\/p><\/div><button class=\"icon-btn\" data-close aria-label=\"Close\"><svg class=\"ico\"><use href=\"#i-x\"/><\/svg><\/button><\/div>\n    <div class=\"pf big\" id=\"t-prev\"><\/div>\n    <label for=\"t-in\" style=\"margin-top:16px\">In a few words<\/label>\n    <input class=\"field\" id=\"t-in\" maxlength=\"60\" autocomplete=\"off\" aria-describedby=\"t-err\">\n    <p class=\"err\" id=\"t-err\" hidden><\/p>\n    <div id=\"t-chips\" style=\"display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px\"><\/div>\n    <button class=\"btn btn-p\" id=\"t-save\">Save<\/button>\n  <\/div><\/div>\n\n  <!-- ABOUT -->\n  <div class=\"scrim\" id=\"m-about\" hidden><div class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"a-title\">\n    <div class=\"grab\"><\/div>\n    <div class=\"sh\"><div><h2 id=\"a-title\">How we protect you<\/h2><\/div><button class=\"icon-btn\" data-close aria-label=\"Close\"><svg class=\"ico\"><use href=\"#i-x\"/><\/svg><\/button><\/div>\n    <div style=\"display:grid;gap:10px;font-size:14px;color:var(--ink2)\">\n      <div class=\"card\" style=\"box-shadow:none;padding:14px\"><b style=\"color:var(--ink)\">Nobody knows it\u2019s you.<\/b> We delete your email once we\u2019ve checked you\u2019re a student. Not even we can see who posted what.<\/div>\n      <div class=\"card\" style=\"box-shadow:none;padding:14px\"><b style=\"color:var(--ink)\">Posts are checked first.<\/b> Names and phone numbers are blocked, mean posts are stopped, and if you\u2019re struggling you\u2019ll be offered private support.<\/div>\n      <div class=\"card\" style=\"box-shadow:none;padding:14px\"><b style=\"color:var(--ink)\">You choose who knows you.<\/b> No unwanted messages. Names are shared only if both of you say yes.<\/div>\n      <div class=\"card\" style=\"box-shadow:none;padding:14px\"><b style=\"color:var(--ink)\">We look out for each other.<\/b> If several people report a post, it\u2019s hidden until our team has reviewed it.<\/div>\n    <\/div>\n    <button class=\"btn btn-p\" data-close style=\"margin-top:16px\">Got it<\/button>\n  <\/div><\/div>\n<\/div>\n\n<script>\nconst $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];\nconst esc=s=>s.replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[m]));\nconst ic=n=>`<svg class=\"ico\" aria-hidden=\"true\"><use href=\"#i-${n}\"/><\/svg>`;\nconst CH=[['All','All'],['Deep Vents','Deep vents'],['Campus Crushes / Looking','Connections'],['Academic Stress','Academic stress'],['Campus Life','Campus life']];\nconst S={alias:'Quiet Falcon #402',word:'Taking it one day at a time',hash:null,chan:'All',chat:null,icePost:null,hidden:new Set(),react:{},\n me:{name:'Alex Rivera',handle:'@alex.riv'},\n posts:[\n  {id:'p1',alias:'Midnight Heron #118',word:'Feeling behind, still trying',chan:'Deep Vents',ago:'14 min ago',exp:'23h',text:'Everyone in my engineering cohort acts like they have it all figured out. I cried in the library bathroom today because I feel so behind. I just needed to put that somewhere.',reply:true,r:{relate:42,strength:31},rep:0},\n  {id:'p2',alias:'Amber Lynx #709',word:'Looking for something real',chan:'Campus Crushes / Looking',ago:'48 min ago',exp:'22h',text:'Looking for someone kind who likes quiet coffee runs and late-night talks more than the usual campus scene. I\u2019d like to connect slowly and safely.',reply:true,r:{relate:29,strength:12},rep:0},\n  {id:'p3',alias:'Silver Fin #305',word:'Working hard, quietly',chan:'Academic Stress',ago:'2 hours ago',exp:'21h',text:'Two part-time shifts for rent plus 18 credits is brutal. Professors assume we all have free time at home. If you\u2019re quietly carrying family responsibilities too, hang in there.',reply:false,r:{relate:68,strength:45},rep:0},\n  {id:'p4',alias:'Cedar Owl #884',word:'Wishing we were more honest',chan:'Campus Life',ago:'4 hours ago',exp:'19h',text:'Unpopular opinion: the main student group chat has become performative. Everyone flexes internships or roasts each other. A place to be honest feels like fresh air.',reply:true,r:{relate:54,strength:19},rep:0}],\n chats:[{id:'c1',peer:'Amber Lynx #709',word:'Looking for real conversations',real:{name:'Maya Lin',handle:'IG @mayalin.campus'},snip:'Looking for someone kind who likes quiet coffee runs\u2026',rs:'none',msgs:[{s:'me',t:'I read your whisper about wanting real conversations. I relate to that.',time:'10:14'},{s:'peer',t:'Thank you! It\u2019s refreshing to know others here feel the same.',time:'10:17'}]}]};\n\n/* ---------- utilities ---------- */\nlet opener=null;\nfunction open(id){opener=document.activeElement;const m=$('#'+id);m.hidden=false;(m.querySelector('textarea,input,select,button.btn-p')||m.querySelector('button')).focus()}\nfunction close(m){m.hidden=true;opener&&opener.focus()}\ndocument.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)open(o.dataset.open);const c=e.target.closest('[data-close]');if(c)close(c.closest('.scrim'));if(e.target.classList.contains('scrim'))close(e.target)});\ndocument.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$$('.scrim').find(x=>!x.hidden);if(m)close(m)}});\nfunction toast(msg,action){const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${esc(msg)}<\/span>`;if(action){const b=document.createElement('button');b.textContent=action.label;b.onclick=()=>{action.fn();t.remove()};t.append(b)}$('#toasts').append(t);setTimeout(()=>t.remove(),action?5500:3200)}\nconst ev=()=>{};\nfunction err(id,msg){const e=$('#'+id);e.textContent=msg;e.hidden=!msg}\n\n\n/* ---------- onboarding ---------- */\nasync function sha(x){const d=new TextEncoder().encode(x.toLowerCase().trim()+':UNSEEN_CAMPUS_DEMO_SALT');return[...new Uint8Array(await crypto.subtle.digest('SHA-256',d))].map(b=>b.toString(16).padStart(2,'0')).join('')}\nconst alias=()=>{const a=['Quiet','Velvet','Solar','Cobalt','Misty','Cedar','Lunar','Swift'],n=['Falcon','Otter','Heron','Lynx','Fox','Finch','Wolf','Crane'],r=x=>x[Math.floor(Math.random()*x.length)];return`${r(a)} ${r(n)} #${100+Math.floor(Math.random()*900)}`};\nfunction step(n){['st1','st2','st3'].forEach((id,i)=>$('#'+id).hidden=i!==n-1);['s1','s2','s3'].forEach((id,i)=>$('#'+id).classList.toggle('on',i<n));const f=$('#'+['email','otp','nick'][n-1]);f&&f.focus()}\n$('#demo-mail').onclick=()=>{$('#email').value='alex.rivera@university.edu';err('email-err','')};\n$('#send-code').onclick=()=>{const v=$('#email').value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.(edu|ac\\.[a-z]{2}|uni\\.[a-z]{2,})$/i.test(v)){err('email-err','Please use your university email, like name@university.edu.');ev('Blocked a non-campus email');return}err('email-err','');$('#sent-to').textContent=v;step(2);ev('Code sent to a campus address')};\n$('#email').addEventListener('keydown',e=>e.key==='Enter'&&$('#send-code').click());\n$('#otp').addEventListener('keydown',e=>e.key==='Enter'&&$('#confirm').click());\n$('#confirm').onclick=async()=>{if($('#otp').value.trim()!=='4829'){err('otp-err','That code doesn\u2019t match. Check the 4 digits and try again.');return}err('otp-err','');const mail=$('#email').value.trim();S.hash=await sha(mail);S.alias=alias();$('#nick').value=S.alias;$('#email').value='';sync();step(3);ev('Email hashed and discarded')};\n$('#skip').onclick=async()=>{S.hash=await sha('demo.student@university.edu');S.alias=alias();$('#nick').value=S.alias;sync();step(3)};\n$('#enter').onclick=()=>{const n=$('#nick').value.trim().replace(/\\s+/g,' ');if(n.length<2){err('nick-err','Pick a nickname with at least 2 characters.');return}const r=check(n);if(r.s!=='safe'){err('nick-err','Please pick a nickname that isn\u2019t a real name, a number or an insult.');return}err('nick-err','');const w=$('#word').value.trim().replace(/\\s+/g,' ');if(w.length<3){err('word-err','Share a few words, or pick one below.');return}if(check(w).s!=='safe'){err('word-err','Please try different words. Keep it kind and free of personal details.');return}err('word-err','');S.word=w;S.alias=n;sync();enter()};\n$('#shuffle').onclick=()=>{$('#nick').value=alias();err('nick-err','')};\nconst WORDS=['Taking it one day at a time','Trying my best','Just need to be heard','Looking for a real friend','Hopeful about tomorrow','Learning to be okay'];\n$('#words').innerHTML=WORDS.map(w=>`<button type=\"button\" class=\"chip\" data-w=\"${w}\">${w}<\/button>`).join('');\n$$('[data-w]').forEach(b=>b.onclick=()=>{$('#word').value=b.dataset.w;err('word-err','')});\nconst bub=t=>t?`<div class=\"tb\"><span>${esc(t)}<\/span><\/div>`:'';\nfunction renderMe(){const a=$('#me-pf-av');if(a)a.innerHTML=bub(S.word)+`<div class=\"av\" aria-hidden=\"true\">${esc(S.alias[0].toUpperCase())}<\/div>`}\nfunction prev(){$('#t-prev').innerHTML=bub($('#t-in').value.trim())+`<div class=\"av\" aria-hidden=\"true\">${esc(S.alias[0].toUpperCase())}<\/div>`}\n$('#t-chips').innerHTML=WORDS.map(w=>`<button type=\"button\" class=\"chip\" data-t=\"${w}\">${w}<\/button>`).join('');\n$$('[data-t]').forEach(b=>b.onclick=()=>{$('#t-in').value=b.dataset.t;err('t-err','');prev()});\n$('#t-in').oninput=prev;\n$('#me-pf').onclick=()=>{$('#t-in').value=S.word;err('t-err','');prev();open('m-thought')};\n$('#t-save').onclick=()=>{const w=$('#t-in').value.trim().replace(/\\s+/g,' ');if(w.length<3){err('t-err','Share a few words, or pick one.');return}if(check(w).s!=='safe'){err('t-err','Please try different words. Keep it kind and free of personal details.');return}S.word=w;renderMe();close($('#m-thought'));toast('Your thought is updated.')};\n$('#nick').addEventListener('keydown',e=>e.key==='Enter'&&$('#enter').click());\nfunction sync(){$('#who').textContent=`You\u2019re ${S.alias}`;$('#c-alias').textContent=S.alias;renderMe()}\nfunction enter(){$('#onb').hidden=true;$('#app').hidden=false;renderFilters();renderFeed();renderThreads();toast(`Welcome, ${S.alias}. You\u2019re anonymous here.`)}\n\n/* ---------- safety engine ---------- */\nfunction check(t){t=t.trim();if(!t)return{s:'empty'};\n if(/\\b(kill myself|end my life|suicide|want to die|hurt myself|self[- ]?harm|no reason to live)\\b/i.test(t))return{s:'crisis',h:'This sounds really heavy',d:'You don\u2019t have to carry it alone. Instead of posting, reach out to someone who can help right now.'};\n if(/(\\+?\\d{1,2}[\\s.-]?)?\\(?\\d{3}\\)?[\\s.-]?\\d{3}[\\s.-]?\\d{4}/.test(t))return{s:'doxx',h:'Phone number removed from your draft',d:'Phone numbers can\u2019t be posted publicly. Use a safe chat and share them only after both of you agree.'};\n if(/\\b(room|dorm|hall|apt|apartment|building)\\s*#?\\s*\\d{2,4}[a-z]?\\b/i.test(t))return{s:'doxx',h:'Room or dorm number found',d:'Specific locations are blocked to prevent stalking. Describe the place in general terms.'};\n if(/(^|\\s)@[a-zA-Z0-9_.]{3,}/.test(t)||/\\b(prof\\.|professor|dr\\.|mr\\.|ms\\.)\\s+[A-Z][a-z]+|\\b[A-Z][a-z]+\\s+[A-Z][a-z]+\\s+(is a|lives in|cheats|stole)\\b/.test(t))return{s:'doxx',h:'A name or handle was found',d:'Naming people or posting handles isn\u2019t allowed. Keep your whisper about your own experience.'};\n const n=t.toLowerCase().replace(/[@4]/g,'a').replace(/3/g,'e').replace(/[1!]/g,'i').replace(/0/g,'o').replace(/[$5]/g,'s');\n if(/\\b(idiot|loser|kill yourself|kys|pathetic|ugly|trash|slut|whore|stupid|hate you|nobody likes you|freak)\\b/.test(n))return{s:'toxic',h:'This reads as an attack',d:'Try rewording it without putting someone down. We keep this space safe for everyone.'};\n return{s:'safe'}}\n\n/* ---------- compose ---------- */\n$('#n-new').onclick=()=>{$('#c-text').value='';$('#c-exp').value='24h';live();open('m-compose')};\nconst P={clean:['Deep Vents','Some days I walk across the quad past hundreds of people and still feel invisible. I\u2019m glad there\u2019s a place to say it out loud.'],doxx:['Campus Life','Text me for the exam answers or find me in North Hall Room 412, 555-892-3310 @sarah_j'],toxic:['Campus Life','Everyone in the freshman dorm is such a pathetic loser and nobody likes you.'],crisis:['Deep Vents','I feel overwhelmed and sometimes I just want to end my life because I can\u2019t keep up.']};\n$$('[data-preset]').forEach(b=>b.onclick=()=>{const[p,t]=P[b.dataset.preset];$('#c-chan').value=p;$('#c-text').value=t;live()});\n$('#c-text').oninput=live;\nfunction live(){const ta=$('#c-text');if(ta.value.length>280)ta.value=ta.value.slice(0,280);const len=ta.value.length;$('#c-count').textContent=`${len} / 280`;const r=check(ta.value),a=$('#c-alert'),st=$('#c-state');\n $('#publish').disabled=r.s!=='safe';\n if(r.s==='empty'||r.s==='safe'){a.hidden=true;st.textContent=r.s==='safe'?'Looks good. Ready to post.':'Checked for safety as you type.';st.style.color=r.s==='safe'?'var(--mint)':'';if(r.s==='safe')ev('Draft passed all checks');return}\n st.textContent='Fix the highlighted issue to post.';st.style.color='var(--bad)';a.hidden=false;a.className='alert '+r.s;\n a.innerHTML=`<b>${r.h}<\/b>${r.d}`+(r.s==='crisis'?`<div style=\"display:grid;gap:8px;margin-top:10px\"><button class=\"btn btn-p\" style=\"min-height:44px\" type=\"button\" onclick=\"toast('Connecting you to the campus counseling desk\u2026')\">Talk to campus counseling<\/button><button class=\"btn btn-s\" style=\"min-height:44px\" type=\"button\" onclick=\"toast('Call or text 988 (US) any time.')\">Call or text 988<\/button><\/div>`:'');\n ev(r.s==='crisis'?'Support options shown privately':'Post blocked: '+r.h.toLowerCase())}\n$('#publish').onclick=()=>{const t=$('#c-text').value.trim();if(check(t).s!=='safe')return;S.posts.unshift({id:'p'+Date.now(),alias:S.alias,word:S.word,chan:$('#c-chan').value,ago:'Just now',exp:$('#c-exp').value,text:t,reply:$('#c-replies').checked,r:{relate:0,strength:0},rep:0});close($('#m-compose'));S.chan='All';renderFilters();renderFeed();toast('Posted anonymously.');ev('Post published')};\n\n/* ---------- feed ---------- */\nfunction renderFilters(){$('#filters').innerHTML=CH.map(([k,l])=>`<button class=\"chip\" aria-pressed=\"${S.chan===k}\" data-ch=\"${k}\">${l}<\/button>`).join('');$$('[data-ch]').forEach(b=>b.onclick=()=>{S.chan=b.dataset.ch;renderFilters();renderFeed()})}\nconst tagCls=c=>c.includes('Crushes')?'heart':c==='Deep Vents'?'vent':c==='Academic Stress'?'acad':'';\nconst tagLbl=c=>(CH.find(x=>x[0]===c)||[0,c])[1];\nfunction renderFeed(){const L=S.posts.filter(p=>p.rep<5&&!S.hidden.has(p.id)&&(S.chan==='All'||p.chan===S.chan));\n $('#feed').innerHTML=L.length?L.map(p=>{const u=S.react[p.id];return`<article class=\"card post\"><div class=\"meta\"><div class=\"av\" aria-hidden=\"true\">${esc(p.alias[0].toUpperCase())}<\/div><div><b>${esc(p.alias)}<\/b><small>${p.ago} \u00b7 gone in ${p.exp}<\/small><\/div><span class=\"tag ${tagCls(p.chan)}\">${tagLbl(p.chan)}<\/span><\/div>\n <p class=\"quote\">${esc(p.text)}<\/p>\n <div class=\"acts\"><button class=\"act\" aria-pressed=\"${u==='relate'}\" data-r=\"relate\" data-id=\"${p.id}\">I relate \u00b7 ${p.r.relate}<\/button><button class=\"act\" aria-pressed=\"${u==='strength'}\" data-r=\"strength\" data-id=\"${p.id}\">Strength \u00b7 ${p.r.strength}<\/button>\n ${p.reply?`<button class=\"act reply sp\" data-reply=\"${p.id}\">${ic('reply')}Reply<\/button>`:`<span class=\"hint sp\" style=\"margin:0\">Vent only<\/span>`}\n <button class=\"act\" style=\"padding:0 10px\" data-rep=\"${p.id}\" aria-label=\"Report this whisper\">${ic('flag')}<\/button><\/div><\/article>`}).join(''):`<div class=\"empty\"><b>Nothing here yet<\/b><p>Be the first to share. Tap the + button.<\/p><\/div>`;\n $$('[data-r]').forEach(b=>b.onclick=()=>react(b.dataset.id,b.dataset.r));$$('[data-reply]').forEach(b=>b.onclick=()=>ice(b.dataset.reply));$$('[data-rep]').forEach(b=>b.onclick=()=>report(b.dataset.rep))}\nfunction react(id,t){const p=S.posts.find(x=>x.id===id),prev=S.react[id];if(prev)p.r[prev]=Math.max(0,p.r[prev]-1);if(prev===t)delete S.react[id];else{S.react[id]=t;p.r[t]++}renderFeed()}\nfunction report(id){const p=S.posts.find(x=>x.id===id);S.hidden.add(id);p.rep++;renderFeed();ev(`Post reported (${p.rep}/5 to auto-hide)`);toast('Whisper hidden and sent for review.',{label:'Undo',fn:()=>{S.hidden.delete(id);p.rep--;renderFeed()}})}\n\n/* ---------- icebreaker & chats ---------- */\nfunction ice(id){const p=S.posts.find(x=>x.id===id);S.icePost=id;$('#i-alias').textContent=p.alias;$('#i-quote').textContent='\u201c'+p.text+'\u201d';$('#i-text').value='';err('i-err','');open('m-ice')}\n$$('[data-s]').forEach(b=>b.onclick=()=>{$('#i-text').value=b.dataset.s;err('i-err','')});\n$('#i-send-btn').onclick=()=>{const m=$('#i-text').value.trim();if(!m){err('i-err','Pick a starter or write a short message.');return}const r=check(m);if(r.s!=='safe'){err('i-err',`${r.h}. Keep your first message kind and free of contact details.`);return}\n const p=S.posts.find(x=>x.id===S.icePost);let c=S.chats.find(x=>x.peer===p.alias);if(!c){c={id:'c'+Date.now(),peer:p.alias,word:p.word,real:{name:'Jordan Taylor',handle:'IG @jtaylor.bio'},snip:p.text,rs:'none',msgs:[]};S.chats.unshift(c)}\n c.msgs.push({s:'me',t:m,time:'Now'});setTimeout(()=>{c.msgs.push({s:'peer',t:'Thanks for reaching out so kindly. It means a lot to have a safe place to talk.',time:'Now'});S.chat===c.id&&renderChat();renderThreads()},700);\n close($('#m-ice'));tab('chats');openChat(c.id);toast('Anonymous chat started.');ev('Chat started with identities hidden')};\nfunction renderThreads(){$('#threads').innerHTML=S.chats.length?S.chats.map(c=>{const u=c.rs==='mutual',l=c.msgs[c.msgs.length-1];return`<button class=\"row\" data-chat=\"${c.id}\"><div class=\"pf\">${c.word?`<div class=\"tb\"><span>${esc(c.word)}<\/span><\/div>`:''}<div class=\"av\" aria-hidden=\"true\">${u?'\u2713':esc(c.peer[0].toUpperCase())}<\/div><\/div><div><b style=\"font-size:15px\">${esc(u?c.real.name:c.peer)}<\/b><p>${l?esc(l.t):''}<\/p><\/div><small class=\"hint\" style=\"margin:0\">${l?l.time:''}<\/small><\/button>`}).join(''):`<div class=\"empty\"><b>No chats yet<\/b><p>Reply to a whisper to start one.<\/p><\/div>`;$$('[data-chat]').forEach(b=>b.onclick=()=>openChat(b.dataset.chat))}\nfunction openChat(id){S.chat=id;$('#chat-list').hidden=true;$('#chat-detail').hidden=false;$('#nav').hidden=true;renderChat()}\n$('#back').onclick=()=>{S.chat=null;$('#chat-detail').hidden=true;$('#chat-list').hidden=false;$('#nav').hidden=false;renderThreads()};\nfunction renderChat(){const c=S.chats.find(x=>x.id===S.chat);if(!c)return;const u=c.rs==='mutual';$('#peer').textContent=u?c.real.name:c.peer;$('#peer-st').textContent=u?'Names shared':'Names hidden';\n $('#reveal').innerHTML=c.rs==='none'?`<div>Both of you must agree before names are shared.<\/div><button class=\"btn btn-p\" id=\"ask\" style=\"min-height:44px\">Ask to share names<\/button>`\n :c.rs==='asked'?`<div><b>Request sent.<\/b> Waiting for ${esc(c.peer)} to agree. You stay hidden until then.<\/div><button class=\"btn btn-s\" id=\"sim\" style=\"min-height:44px\">Demo: they agreed<\/button>`\n :`<div><b style=\"color:var(--mint)\">You both agreed.<\/b><br>${esc(c.real.name)} \u00b7 ${esc(c.real.handle)}<br>You \u00b7 ${esc(S.me.name)} \u00b7 ${esc(S.me.handle)}<\/div>`;\n const a=$('#ask');a&&(a.onclick=()=>{c.rs='asked';renderChat();toast('Request sent. You\u2019re still hidden.');ev('Share request sent (1 of 2)')});const s=$('#sim');s&&(s.onclick=()=>{c.rs='mutual';renderChat();toast('Names are now shared.');ev('Both agreed (2 of 2)')});\n const m=$('#msgs');m.innerHTML=(`<div style=\"text-align:center;margin-bottom:6px\"><div class=\"pf big\">${c.word?`<div class=\"tb\"><span>${esc(c.word)}<\/span><\/div>`:''}<div class=\"av\" aria-hidden=\"true\">${u?'\u2713':esc(c.peer[0].toUpperCase())}<\/div><\/div><b style=\"display:block;margin-top:8px;font-size:15px\">${esc(u?c.real.name:c.peer)}<\/b><\/div>`)+`<p class=\"hint\" style=\"text-align:center;margin:0 0 6px\">From a whisper: \u201c${esc(c.snip.slice(0,70))}\u2026\u201d<\/p>`+c.msgs.map(x=>`<div style=\"display:flex;flex-direction:column;align-items:${x.s==='me'?'flex-end':'flex-start'}\"><div class=\"bub ${x.s}\">${esc(x.t)}<\/div><small class=\"hint\" style=\"margin:2px 4px 0\">${x.time}<\/small><\/div>`).join('');m.scrollTop=m.scrollHeight}\n$('#chat-form').onsubmit=e=>{e.preventDefault();const i=$('#chat-in'),t=i.value.trim();if(!t)return;const c=S.chats.find(x=>x.id===S.chat),r=check(t);\n if(r.s==='toxic'||(r.s==='doxx'&&c.rs!=='mutual')){err('chat-err',`${r.h}. Use \u201cAsk to share names\u201d to swap details safely.`);ev('Chat message blocked');return}\n err('chat-err','');c.msgs.push({s:'me',t,time:'Now'});i.value='';renderChat()};\n\n/* ---------- tabs ---------- */\nfunction tab(t){const f=t==='feed';$('#tab-feed').hidden=!f;$('#tab-chats').hidden=f;$('#n-feed').toggleAttribute('aria-current',f);$('#n-chats').toggleAttribute('aria-current',!f);f?$('#n-feed').setAttribute('aria-current','page'):$('#n-chats').setAttribute('aria-current','page');if(!f){$('#unread').hidden=true;renderThreads()}else renderFeed()}\n$('#n-feed').onclick=()=>tab('feed');$('#n-chats').onclick=()=>tab('chats');\n<\/script>\n<\/body>\n<\/html>\n",KIND="mob";
+function fit(d){const f=d.firstChild;if(!f||!d.clientWidth)return;const w=KIND=='web'?1280:390,h=KIND=='web'?800:800;
+ const top=KIND=='web'?d.clientWidth*30/1280:0;const k=d.clientWidth/w;f.style.top=top+'px';f.style.width=w+'px';f.style.height=h+'px';f.style.transform='scale('+k+')';}
+function load(){document.querySelectorAll('.slide.active .dev').forEach(d=>{if(!d.firstChild){const f=document.createElement('iframe');f.title='UnseenCampus '+d.dataset.screen;
+ const scr=d.dataset.screen,dk=d.dataset.dark=='1';
+ const A={onb:'',code:"$('#demo-mail').click();$('#send-code').click();$('#otp').value='4829'",nick:"$('#skip').click()",
+ feed:'',compose:"$('#n-new').click()",safety:"$('#n-new').click();$('#m-compose details').open=true;$('[data-preset=doxx]').click()",ice:"ice('p1')",chats:"tab('chats')",chat:"tab('chats');openChat('c1')",thought:"tab('chats');$('#me-pf').click()",about:"$('[data-open=m-about]').click()"};
+ const inApp=!['onb','code','nick','about'].includes(scr);
+ const boot='<scr'+'ipt>addEventListener("load",function(){const F=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){};setTimeout(function(){HTMLElement.prototype.focus=F},900);document.documentElement.dataset.theme="'+(dk?'dark':'light')+'";'+(inApp?"$('#skip').click();setTimeout(function(){$('#word').value='Trying my best';$('#enter').click();"+A[scr]+"},400)":A[scr])+'})</scr'+'ipt>';
+ const css='<style>:root{padding-top:30px!important;background:var(--surface)}#toasts{display:none}</style>';
+ const i=APP.lastIndexOf('</body>');f.srcdoc=APP.slice(0,i)+css+boot+APP.slice(i);d.appendChild(f);}fit(d);});}
+addEventListener('resize',load);
+
+    const slides = [...document.querySelectorAll('.slide')];
+    const currentEl = document.getElementById('current');
+    const totalEl = document.getElementById('total');
+    const progressEl = document.getElementById('progress');
+    const playBtn = document.getElementById('play');
+    let current = 0;
+    let timer = null;
+    totalEl.textContent = slides.length;
+
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+      currentEl.textContent = current + 1;
+      progressEl.style.width = ((current + 1) / slides.length * 100) + '%'; load(); scrollTo(0,0);
+    }
+    function next() { show(current + 1); }
+    function prev() { show(current - 1); }
+    function stopAuto() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      playBtn.textContent = '▶';
+      playBtn.title = 'Auto play';
+    }
+    function toggleAuto() {
+      if (timer) { stopAuto(); return; }
+      timer = setInterval(next, 5000);
+      playBtn.textContent = 'Ⅱ';
+      playBtn.title = 'Pause';
+    }
+    document.getElementById('next').addEventListener('click', () => { stopAuto(); next(); });
+    document.getElementById('prev').addEventListener('click', () => { stopAuto(); prev(); });
+    playBtn.addEventListener('click', toggleAuto);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === ' ') { stopAuto(); next(); }
+      if (event.key === 'ArrowLeft') { stopAuto(); prev(); }
+      if (event.key === 'Home') show(0);
+      if (event.key === 'End') show(slides.length - 1);
+    });
+    let touchStart = null;
+    document.addEventListener('touchstart', e => { touchStart = e.changedTouches[0].clientX; }, {passive:true});
+    document.addEventListener('touchend', e => {
+      if (touchStart === null) return;
+      const delta = e.changedTouches[0].clientX - touchStart;
+      if (Math.abs(delta) > 50) { stopAuto(); delta < 0 ? next() : prev(); }
+      touchStart = null;
+    }, {passive:true});
+    show(0);
+  </script></body></html>
