@@ -370,6 +370,44 @@
       .phone { width:260px;height:550px; }
     }
   </style>
+  <style>
+    /* ── phone-focus mode: activated by portfolio parent via postMessage ── */
+    .phone-focus .slide-inner.cover,
+    .phone-focus .slide-inner.feature,
+    .phone-focus .slide-inner.watch-slide {
+      grid-template-columns: 1fr !important;
+      place-items: center;
+    }
+    .phone-focus .cover-copy,
+    .phone-focus .feature-copy,
+    .phone-focus .watch-copy,
+    .phone-focus .slide-number,
+    .phone-focus .orb { display: none !important; }
+    .phone-focus .controls,
+    .phone-focus .progress-bar { opacity: 0; pointer-events: none; }
+    .phone-focus .cover-art,
+    .phone-focus .feature-visual,
+    .phone-focus .watch-visual {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      display: grid !important;
+      place-items: center !important;
+      background: transparent !important;
+    }
+    .phone-focus .phone,
+    .phone-focus .feature-phone {
+      width: auto !important;
+      height: min(72vh, 480px) !important;
+      aspect-ratio: 390 / 844 !important;
+      max-width: 88% !important;
+      transform: none !important;
+    }
+    .phone-focus .watch-window { transform: none !important; width: min(72%, 500px) !important; }
+    .phone-focus .floating-card { display: none !important; }
+  </style>
 </head>
 <body>
   <main class="deck" id="deck">
@@ -669,6 +707,8 @@
         playBtn.title = 'Pause';
       }
       if (e.data.type === 'stopplay') { stopAuto(); }
+      if (e.data.type === 'focus')   { document.querySelector('.deck').classList.add('phone-focus'); }
+      if (e.data.type === 'unfocus') { document.querySelector('.deck').classList.remove('phone-focus'); }
     });
   </script>
 </body>

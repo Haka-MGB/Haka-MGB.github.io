@@ -100,9 +100,8 @@ function initIframeInteractivity() {
 
     const btn      = preview.querySelector(".iframe-activate");
     const iframe   = preview.querySelector("iframe");
-    const viewport = preview.querySelector(".iframe-viewport");
 
-    if (!btn || !iframe || !viewport) return;
+    if (!btn || !iframe) return;
 
     // Start the passive slideshow once the iframe's content has loaded
     iframe.addEventListener("load", () => {
@@ -117,8 +116,8 @@ function initIframeInteractivity() {
       iframe.removeAttribute("aria-hidden");
       // Stop the automatic slideshow — user is now in control
       stopIframeAutoplay(iframe);
-      // Zoom the viewport so the phone / dashboard fills the frame
-      zoomViewport(viewport, true);
+      // Tell the iframe to centre the phone and hide the text copy
+      focusIframe(iframe);
       iframe.focus();
     }
 
@@ -126,8 +125,8 @@ function initIframeInteractivity() {
       preview.classList.remove("is-active");
       iframe.setAttribute("tabindex", "-1");
       iframe.setAttribute("aria-hidden", "true");
-      // Restore default scale
-      zoomViewport(viewport, false);
+      // Restore the full slide layout
+      unfocusIframe(iframe);
       // Resume the passive slideshow
       startIframeAutoplay(iframe);
     }
@@ -148,21 +147,16 @@ function initIframeInteractivity() {
   });
 }
 
-/**
- * When activated, zoom the viewport so the phone / dashboard fills ~90% of
- * the visible preview area instead of the default "fit everything" scale.
- * We scale the .iframe-viewport element itself (not the iframe) so the
- * browser's overflow:hidden on the parent clips the edges cleanly.
- */
-function zoomViewport(viewport, active) {
-  viewport.style.transition = "transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1)";
-  if (active) {
-    viewport.style.transform       = "scale(1.6)";
-    viewport.style.transformOrigin = "center center";
-  } else {
-    viewport.style.transform       = "";
-    viewport.style.transformOrigin = "";
-  }
+function focusIframe(iframe) {
+  try {
+    iframe.contentWindow.postMessage({ source: 'portfolio', type: 'focus' }, '*');
+  } catch (_) {}
+}
+
+function unfocusIframe(iframe) {
+  try {
+    iframe.contentWindow.postMessage({ source: 'portfolio', type: 'unfocus' }, '*');
+  } catch (_) {}
 }
 
 // ── Section loader ────────────────────────────────────────────────────────

@@ -281,10 +281,7 @@ nav {
   position: relative;
   flex: 1;
   overflow: hidden;
-  /* explicit fallback height so the element is never 0px */
   min-height: 292px;
-  /* smooth zoom transition when activating/deactivating */
-  transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 /* The iframe: rendered at 1280×800 (the presentation's design size),
