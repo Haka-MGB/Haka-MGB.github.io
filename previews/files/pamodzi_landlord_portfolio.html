@@ -443,4 +443,15 @@ addEventListener('resize',load);
       touchStart = null;
     }, {passive:true});
     show(0);
+    // Parent-page messaging: autoplay control and zoom notifications
+    window.addEventListener('message', function(e) {
+      if (!e.data || e.data.source !== 'portfolio') return;
+      if (e.data.type === 'autoplay') {
+        stopAuto();
+        timer = setInterval(next, e.data.interval || 4500);
+        playBtn.textContent = 'Ⅱ';
+        playBtn.title = 'Pause';
+      }
+      if (e.data.type === 'stopplay') { stopAuto(); }
+    });
   </script></body></html>

@@ -62,32 +62,63 @@ window.addEventListener("resize", () => {
   _scaleTimer = setTimeout(scaleIframePreviews, 80);
 }, { passive: true });
 
-// Re-scale when an iframe finishes loading
+// Re-scale when an iframe finishes loading, and start passive slideshow
 document.addEventListener("load", (e) => {
   if (e.target.tagName === "IFRAME") {
     const viewport = e.target.closest(".iframe-viewport");
     if (viewport) scaleViewport(viewport);
+    // autoplay is started by initIframeInteractivity's per-iframe load listener
   }
 }, true);
 
-// ── Activate / deactivate interactive mode ───────────────────────────────
+// ── iframe autoplay messaging ─────────────────────────────────────────────
+
+const AUTOPLAY_INTERVAL = 4500; // ms between slides (passive slideshow)
+
+function startIframeAutoplay(iframe) {
+  try {
+    iframe.contentWindow.postMessage(
+      { source: 'portfolio', type: 'autoplay', interval: AUTOPLAY_INTERVAL },
+      '*'
+    );
+  } catch (_) {}
+}
+
+function stopIframeAutoplay(iframe) {
+  try {
+    iframe.contentWindow.postMessage(
+      { source: 'portfolio', type: 'stopplay' },
+      '*'
+    );
+  } catch (_) {}
+}
 
 function initIframeInteractivity() {
   document.querySelectorAll(".project-preview--iframe").forEach((preview) => {
     if (preview.dataset.iframeInit) return; // only bind once
     preview.dataset.iframeInit = "1";
 
-    const overlay  = preview.querySelector(".iframe-overlay");
     const btn      = preview.querySelector(".iframe-activate");
     const iframe   = preview.querySelector("iframe");
+    const viewport = preview.querySelector(".iframe-viewport");
 
-    if (!btn || !iframe) return;
+    if (!btn || !iframe || !viewport) return;
+
+    // Start the passive slideshow once the iframe's content has loaded
+    iframe.addEventListener("load", () => {
+      // Small delay so the presentation's own show(0) has run first
+      setTimeout(() => startIframeAutoplay(iframe), 300);
+    });
 
     function activate(e) {
       e.stopPropagation();
       preview.classList.add("is-active");
       iframe.setAttribute("tabindex", "0");
       iframe.removeAttribute("aria-hidden");
+      // Stop the automatic slideshow — user is now in control
+      stopIframeAutoplay(iframe);
+      // Zoom the viewport so the phone / dashboard fills the frame
+      zoomViewport(viewport, true);
       iframe.focus();
     }
 
@@ -95,24 +126,43 @@ function initIframeInteractivity() {
       preview.classList.remove("is-active");
       iframe.setAttribute("tabindex", "-1");
       iframe.setAttribute("aria-hidden", "true");
+      // Restore default scale
+      zoomViewport(viewport, false);
+      // Resume the passive slideshow
+      startIframeAutoplay(iframe);
     }
 
     btn.addEventListener("click", activate);
 
-    // Clicking outside the preview deactivates it
     document.addEventListener("click", (e) => {
       if (preview.classList.contains("is-active") && !preview.contains(e.target)) {
         deactivate();
       }
     });
 
-    // Escape key deactivates
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && preview.classList.contains("is-active")) {
         deactivate();
       }
     });
   });
+}
+
+/**
+ * When activated, zoom the viewport so the phone / dashboard fills ~90% of
+ * the visible preview area instead of the default "fit everything" scale.
+ * We scale the .iframe-viewport element itself (not the iframe) so the
+ * browser's overflow:hidden on the parent clips the edges cleanly.
+ */
+function zoomViewport(viewport, active) {
+  viewport.style.transition = "transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1)";
+  if (active) {
+    viewport.style.transform       = "scale(1.6)";
+    viewport.style.transformOrigin = "center center";
+  } else {
+    viewport.style.transform       = "";
+    viewport.style.transformOrigin = "";
+  }
 }
 
 // ── Section loader ────────────────────────────────────────────────────────
